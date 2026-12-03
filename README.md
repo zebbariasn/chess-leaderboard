@@ -1,39 +1,56 @@
 # Office Chess Leaderboard
 
-A tiny static page that ranks office chess games with Elo. No backend, no database: every game lives in `matches.json`, and Vercel redeploys whenever that file changes.
+A small static page that ranks office chess games with Elo. Games and players live in Supabase; Vercel only serves the static files.
 
-## Add a game
+## How it works
 
-1. Open `matches.json` on GitHub and click the pencil (Edit).
-2. Append an entry at the end of the array:
+1. Sign in with your `@ccs.cl` email. You get a one-time sign-in link (no password). The first time, pick a display name.
+2. Report a game: choose your opponent, your color and the result.
+3. Your opponent sees it under **Waiting on you** and confirms or rejects it.
+4. Only confirmed games count. A game nobody responds to counts automatically after 48 hours.
 
-   ```json
-   { "date": "2026-12-03", "white": "Ana", "black": "Diego", "result": "1-0" }
-   ```
+Ratings use standard Elo: everyone starts at 1200, K = 32. They are recomputed in the browser from every counted game, in date order.
 
-3. Commit to `main`. The site updates in about 30 seconds.
+## Project layout
 
-| Field    | Format                                                  |
-| -------- | ------------------------------------------------------- |
-| `date`   | `YYYY-MM-DD`                                            |
-| `white`  | Player name (case-insensitive: `ana` and `Ana` are the same) |
-| `black`  | Player name                                             |
-| `result` | `"1-0"` white wins, `"0-1"` black wins, `"1/2-1/2"` draw |
+| Path | What it is |
+| --- | --- |
+| `index.html`, `app.js`, `style.css` | The page. No build step. |
+| `config.js` | Supabase URL and publishable key. Both are public by design. |
+| `supabase/migrations/` | Database schema, Row Level Security and the RPC functions. |
 
-Remember the commas between entries. If an entry is malformed, the page skips it and shows a warning saying which one.
+## Database rules (enforced in Postgres, not in the browser)
 
-## Ratings
+- Only `@ccs.cl` emails can create an account.
+- Tables are read-only for clients. Every write goes through an RPC function:
+  - `report_match`: you can only report games you played, against someone who has an account.
+  - `respond_match`: only the opponent can confirm or reject, within 48 hours.
+  - `cancel_match`: the reporter can withdraw a pending game.
+- Player emails are never exposed to the browser.
 
-Everyone starts at 1200. After each game ratings change by standard Elo with K = 32. Games are replayed in date order (same-day games keep their order in the file), so the table is always recomputed from scratch.
+## Imported players
+
+Games from before the Supabase migration belong to players without an account. To keep their history, set their email before they sign up. When they sign up with that email, their account is linked to the existing player:
+
+```sql
+update public.players set email = 'name@ccs.cl' where display_name = 'Zev';
+```
+
+## Changing the database
+
+Add a new file under `supabase/migrations/` and apply it with the Supabase CLI:
+
+```bash
+supabase db push --remote
+```
+
+## Supabase setup checklist
+
+- **Authentication → URL Configuration:** set the Site URL to the Vercel URL and add it (plus `http://localhost:3000` for local testing) to the Redirect URLs.
+- **Authentication → Emails → SMTP Settings:** configure a custom SMTP provider. The built-in one only emails project team members (2 per hour), so coworkers would never get their sign-in link.
 
 ## Run locally
-
-The page fetches `matches.json`, so opening `index.html` directly won't work. Serve the folder:
 
 ```bash
 npx serve .
 ```
-
-## Deploy
-
-Import the repo in Vercel as a static project (framework preset: **Other**, no build command). Every push to `main` deploys.

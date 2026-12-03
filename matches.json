@@ -1,8 +1,0 @@
-[
-  { "date": "2026-12-01", "white": "Zev", "black": "jhonEV", "result": "1-0" },
-  { "date": "2026-12-01", "white": "jhonEV", "black": "Zev", "result": "1-0" },
-  { "date": "2026-12-02", "white": "rborlone", "black": "jhonEV", "result": "1-0" },
-  { "date": "2026-12-02", "white": "rborlone", "black": "Cris", "result": "0-1" },
-  { "date": "2026-12-03", "white": "Zev", "black": "Estefan", "result": "0-1" },
-  { "date": "2026-12-03", "white": "Estefan", "black": "Cris", "result": "1-0" }
-]
