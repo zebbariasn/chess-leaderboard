@@ -4,7 +4,7 @@ A small static page that ranks office chess games with Elo. Games and players li
 
 ## How it works
 
-1. Accounts are invite-only. The admin invites you from the Supabase dashboard; the invite email opens the site, where you choose your display name and password.
+1. Create an account from the top-right menu with your `@ccs.cl` email, a display name and a password, then open the confirmation link we email you. (The admin can also invite people from the Supabase dashboard.)
 2. After that, sign in with your `@ccs.cl` email and password (top-right corner). "Forgot your password?" emails you a reset link.
 3. Report a game: choose your opponent, your color and the result.
 4. Your opponent sees it under **Waiting on you** and confirms or rejects it.
@@ -62,7 +62,7 @@ Supabase dashboard → **Authentication → Users → Add user → Send invitati
 
 ## Supabase setup checklist
 
-- **Authentication → Sign In / Providers:** turn off "Allow new users to sign up" so only invited people get accounts. Keep the Email provider enabled.
+- **Authentication → Sign In / Providers:** keep "Allow new users to sign up" on and "Confirm email" on (the database already rejects non-@ccs.cl emails; confirmation stops people from signing up with a coworker's address).
 - **Authentication → URL Configuration:** set the Site URL to the Vercel URL and add it (plus `http://localhost:3000` for local testing) to the Redirect URLs.
 - **Authentication → Emails → SMTP Settings:** configure a custom SMTP provider. The built-in one only emails project team members (2 per hour), so coworkers would never get their invite or password reset emails.
 

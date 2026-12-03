@@ -30,6 +30,8 @@ const state = {
   me: null,
   // 'invite' | 'recovery' | null: the user must choose a password before continuing.
   passwordSetup: LINK_TYPE === 'invite' || LINK_TYPE === 'recovery' ? LINK_TYPE : null,
+  // Which form the signed-out user menu shows: 'sign-in' | 'sign-up'.
+  authMode: 'sign-in',
 };
 
 // ───────────────────────────── Helpers ─────────────────────────────
@@ -256,7 +258,8 @@ function renderAuth() {
 
   const settingPassword = signedIn && Boolean(state.passwordSetup);
 
-  $('sign-in-form').hidden = signedIn;
+  $('sign-in-form').hidden = signedIn || state.authMode !== 'sign-in';
+  $('sign-up-form').hidden = signedIn || state.authMode !== 'sign-up';
   $('account').hidden = !signedIn;
   const canPlay = signedIn && Boolean(state.me) && !settingPassword;
   $('report-section').hidden = !canPlay;
@@ -287,7 +290,15 @@ function renderAuth() {
 function setPanelOpen(open) {
   $('user-panel').hidden = !open;
   $('user-button').setAttribute('aria-expanded', String(open));
-  if (open && !state.session) $('sign-in-email').focus();
+  if (open && !state.session) {
+    $(state.authMode === 'sign-up' ? 'sign-up-email' : 'sign-in-email').focus();
+  }
+}
+
+function setAuthMode(mode) {
+  state.authMode = mode;
+  renderAuth();
+  setPanelOpen(true);
 }
 
 // ───────────────────────────── Data ─────────────────────────────
@@ -397,6 +408,50 @@ $('sign-in-form').addEventListener('submit', async (event) => {
   showBanner('notice', '');
   event.target.reset();
   setPanelOpen(false);
+});
+
+document.querySelectorAll('[data-auth-mode]').forEach((button) => {
+  button.addEventListener('click', () => setAuthMode(button.dataset.authMode));
+});
+
+$('sign-up-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const email = $('sign-up-email').value.trim().toLowerCase();
+  const password = $('sign-up-password').value;
+
+  if (!email.endsWith(ALLOWED_DOMAIN)) {
+    showBanner('error', `Only ${ALLOWED_DOMAIN} emails can create an account.`);
+    return;
+  }
+  if (password !== $('sign-up-password-repeat').value) {
+    showBanner('error', 'Passwords do not match.');
+    return;
+  }
+
+  const button = event.submitter;
+  button.disabled = true;
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: window.location.origin,
+      data: { display_name: $('sign-up-name').value.trim() },
+    },
+  });
+  button.disabled = false;
+
+  if (error) {
+    showBanner('error', `Could not create the account: ${error.message}`);
+    return;
+  }
+  showBanner('error', '');
+  event.target.reset();
+  setPanelOpen(false);
+  // With "Confirm email" on, Supabase returns no session until the link is clicked.
+  if (!data.session) {
+    showBanner('notice', `Almost there: open the confirmation link we sent to ${email}, then sign in.`);
+  }
+  state.authMode = 'sign-in';
 });
 
 $('forgot-password').addEventListener('click', async () => {

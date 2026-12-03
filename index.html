@@ -36,7 +36,29 @@
             </label>
             <button type="submit">Sign in</button>
             <button type="button" id="forgot-password" class="link small">Forgot your password?</button>
-            <p class="muted small">Accounts are invite-only. Ask the admin for an invite.</p>
+            <p class="muted small">New here? <button type="button" class="link small" data-auth-mode="sign-up">Create an account</button></p>
+          </form>
+
+          <form id="sign-up-form" class="panel-form" hidden>
+            <p class="panel-title">Create account</p>
+            <label>
+              Work email
+              <input id="sign-up-email" type="email" placeholder="you@ccs.cl" required autocomplete="email">
+            </label>
+            <label>
+              Display name
+              <input id="sign-up-name" type="text" placeholder="e.g. Estefan" minlength="2" maxlength="30" required autocomplete="nickname">
+            </label>
+            <label>
+              Password
+              <input id="sign-up-password" type="password" minlength="8" required autocomplete="new-password">
+            </label>
+            <label>
+              Repeat password
+              <input id="sign-up-password-repeat" type="password" minlength="8" required autocomplete="new-password">
+            </label>
+            <button type="submit">Create account</button>
+            <p class="muted small">Already have one? <button type="button" class="link small" data-auth-mode="sign-in">Sign in</button></p>
           </form>
 
           <!-- Signed in -->
