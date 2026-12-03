@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Office Chess Leaderboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♟</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>♟ Office Chess Leaderboard</h1>
+      <p id="summary" class="muted">Loading…</p>
+    </header>
+
+    <p id="error" class="banner error" hidden></p>
+    <p id="warning" class="banner warning" hidden></p>
+
+    <section>
+      <h2>Standings</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="left">Player</th>
+              <th>Rating</th>
+              <th>Games</th>
+              <th>W</th>
+              <th>D</th>
+              <th>L</th>
+              <th>Win %</th>
+            </tr>
+          </thead>
+          <tbody id="standings"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Recent games</h2>
+      <ul id="games" class="games"></ul>
+    </section>
+
+    <footer class="muted">
+      Elo ratings (everyone starts at 1200, K = 32). To add a game, edit <code>matches.json</code> on GitHub.
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
