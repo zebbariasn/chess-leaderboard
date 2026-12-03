@@ -25,17 +25,18 @@
         <div id="user-panel" class="user-panel card" hidden>
           <!-- Signed out -->
           <form id="sign-in-form" class="panel-form" hidden>
-            <p class="panel-title">Sign in / Create account</p>
+            <p class="panel-title">Sign in</p>
             <label>
               Work email
               <input id="sign-in-email" type="email" placeholder="you@ccs.cl" required autocomplete="email">
             </label>
             <label>
-              Display name <span class="muted">(new accounts only)</span>
-              <input id="sign-in-name" type="text" placeholder="e.g. Estefan" maxlength="30" autocomplete="nickname">
+              Password
+              <input id="sign-in-password" type="password" required autocomplete="current-password">
             </label>
-            <button type="submit">Send me a sign-in link</button>
-            <p class="muted small">No password: we email you a one-time link.</p>
+            <button type="submit">Sign in</button>
+            <button type="button" id="forgot-password" class="link small">Forgot your password?</button>
+            <p class="muted small">Accounts are invite-only. Ask the admin for an invite.</p>
           </form>
 
           <!-- Signed in -->
@@ -50,6 +51,26 @@
 
     <p id="error" class="banner error" hidden></p>
     <p id="notice" class="banner notice" hidden></p>
+
+    <!-- Shown after following an invite or password-reset link -->
+    <section id="set-password-section" hidden>
+      <h2 id="set-password-title">Set your password</h2>
+      <form id="set-password-form" class="card form">
+        <label id="set-name-label">
+          Display name
+          <input id="set-name" type="text" placeholder="e.g. Estefan" minlength="2" maxlength="30" autocomplete="nickname">
+        </label>
+        <label>
+          New password
+          <input id="set-password" type="password" minlength="8" required autocomplete="new-password">
+        </label>
+        <label>
+          Repeat password
+          <input id="set-password-repeat" type="password" minlength="8" required autocomplete="new-password">
+        </label>
+        <button type="submit">Save</button>
+      </form>
+    </section>
 
     <!-- Signed in -->
     <section id="pending-section" hidden>

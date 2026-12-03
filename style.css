@@ -202,3 +202,4 @@ tr.me { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .panel-form label { display: grid; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; }
 .panel-title { margin: 0; font-weight: 700; }
 #account .small { margin-top: -0.5rem; }
+.panel-form .link { justify-self: start; font-weight: 500; }

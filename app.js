@@ -13,7 +13,11 @@ const SCORES = {
   '1/2-1/2': [0.5, 0.5],
 };
 
-// Implicit flow so a sign-in link works even if opened in another browser or device.
+// Invite and password-reset links land here with `type` in the URL hash.
+// Read it before the Supabase client consumes and clears the hash.
+const LINK_TYPE = new URLSearchParams(window.location.hash.slice(1)).get('type');
+
+// Implicit flow so invite/reset links work even if opened in another browser or device.
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { flowType: 'implicit' },
 });
@@ -24,6 +28,8 @@ const state = {
   session: null,
   players: [],
   me: null,
+  // 'invite' | 'recovery' | null: the user must choose a password before continuing.
+  passwordSetup: LINK_TYPE === 'invite' || LINK_TYPE === 'recovery' ? LINK_TYPE : null,
 };
 
 // ───────────────────────────── Helpers ─────────────────────────────
@@ -192,10 +198,21 @@ function renderAuth() {
   const signedIn = Boolean(state.session);
   const name = state.me?.display_name ?? state.session?.user.email ?? '';
 
+  const settingPassword = signedIn && Boolean(state.passwordSetup);
+
   $('sign-in-form').hidden = signedIn;
   $('account').hidden = !signedIn;
-  $('report-section').hidden = !signedIn || !state.me;
+  $('report-section').hidden = !signedIn || !state.me || settingPassword;
   if (!signedIn) $('pending-section').hidden = true;
+
+  $('set-password-section').hidden = !settingPassword;
+  if (settingPassword) {
+    const isInvite = state.passwordSetup === 'invite';
+    $('set-password-title').textContent = isInvite ? 'Welcome! Choose your name and password' : 'Choose a new password';
+    $('set-name-label').hidden = !isInvite;
+    $('set-name').required = isInvite;
+    if (isInvite && !$('set-name').value) $('set-name').value = state.me?.display_name ?? '';
+  }
 
   $('user-label').textContent = signedIn ? name : 'Sign in';
   $('user-avatar').classList.toggle('signed-in', signedIn);
@@ -268,7 +285,6 @@ async function refresh() {
 $('sign-in-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const email = $('sign-in-email').value.trim().toLowerCase();
-  const displayName = $('sign-in-name').value.trim();
 
   if (!email.endsWith(ALLOWED_DOMAIN)) {
     showBanner('error', `Only ${ALLOWED_DOMAIN} emails can sign in.`);
@@ -277,23 +293,76 @@ $('sign-in-form').addEventListener('submit', async (event) => {
 
   const button = event.submitter;
   button.disabled = true;
-  const { error } = await supabase.auth.signInWithOtp({
+  const { error } = await supabase.auth.signInWithPassword({
     email,
-    options: {
-      emailRedirectTo: window.location.origin,
-      data: displayName ? { display_name: displayName } : undefined,
-    },
+    password: $('sign-in-password').value,
   });
   button.disabled = false;
 
   if (error) {
-    showBanner('error', `Could not send the link: ${error.message}`);
-  } else {
-    showBanner('error', '');
-    showBanner('notice', `Check ${email}: we sent you a sign-in link.`);
-    event.target.reset();
-    setPanelOpen(false);
+    showBanner('error', error.message === 'Invalid login credentials'
+      ? 'Wrong email or password.'
+      : `Could not sign in: ${error.message}`);
+    return;
   }
+  showBanner('error', '');
+  showBanner('notice', '');
+  event.target.reset();
+  setPanelOpen(false);
+});
+
+$('forgot-password').addEventListener('click', async () => {
+  const email = $('sign-in-email').value.trim().toLowerCase();
+  if (!email.endsWith(ALLOWED_DOMAIN)) {
+    showBanner('error', `Type your ${ALLOWED_DOMAIN} email first, then click "Forgot your password?".`);
+    $('sign-in-email').focus();
+    return;
+  }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin,
+  });
+  if (error) {
+    showBanner('error', `Could not send the reset email: ${error.message}`);
+    return;
+  }
+  showBanner('error', '');
+  showBanner('notice', `If ${email} has an account, a password reset link is on its way.`);
+  setPanelOpen(false);
+});
+
+$('set-password-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const password = $('set-password').value;
+  if (password !== $('set-password-repeat').value) {
+    showBanner('error', 'Passwords do not match.');
+    return;
+  }
+
+  const button = event.submitter;
+  button.disabled = true;
+  try {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+
+    if (state.passwordSetup === 'invite') {
+      const { error: nameError } = await supabase.rpc('set_my_display_name', {
+        p_name: $('set-name').value,
+      });
+      if (nameError) throw nameError;
+    }
+  } catch (err) {
+    showBanner('error', err.message);
+    return;
+  } finally {
+    button.disabled = false;
+  }
+
+  state.passwordSetup = null;
+  event.target.reset();
+  showBanner('error', '');
+  showBanner('notice', 'All set. Next time, sign in with your email and password.');
+  await refresh();
 });
 
 $('sign-out').addEventListener('click', () => {
@@ -368,8 +437,10 @@ $('report-date').value = today();
 $('report-date').max = today();
 
 // Fires once on load (INITIAL_SESSION) and again on sign-in / sign-out.
-supabase.auth.onAuthStateChange((_event, session) => {
+supabase.auth.onAuthStateChange((event, session) => {
   state.session = session;
+  if (event === 'PASSWORD_RECOVERY') state.passwordSetup = 'recovery';
+  if (event === 'SIGNED_OUT') state.passwordSetup = null;
   // Defer: Supabase recommends not awaiting other calls inside this callback.
   setTimeout(refresh, 0);
 });
