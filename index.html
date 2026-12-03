@@ -78,6 +78,35 @@
       <ul id="pending" class="list"></ul>
     </section>
 
+    <section id="upcoming-section" hidden>
+      <h2>Upcoming games</h2>
+      <ul id="upcoming" class="list"></ul>
+    </section>
+
+    <section id="challenge-section" hidden>
+      <h2>Challenge someone</h2>
+      <form id="challenge-form" class="card form">
+        <label>
+          Opponent
+          <select id="challenge-opponent" required></select>
+        </label>
+        <label>
+          I play
+          <select id="challenge-color">
+            <option value="random">Random</option>
+            <option value="white">White ♔</option>
+            <option value="black">Black ♚</option>
+          </select>
+        </label>
+        <label class="wide">
+          When
+          <input id="challenge-time" type="datetime-local" required>
+        </label>
+        <button type="submit">Send challenge</button>
+        <p class="muted small">They have 24 hours (or until the game time) to accept.</p>
+      </form>
+    </section>
+
     <section id="report-section" hidden>
       <h2>Report a game</h2>
       <form id="report-form" class="card form">

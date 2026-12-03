@@ -159,21 +159,75 @@ function describeForMe(match) {
   return { opponent, outcome, color: iAmWhite ? 'white' : 'black' };
 }
 
-function renderPending(pending) {
-  $('pending-section').hidden = pending.length === 0;
-  $('pending').innerHTML = pending.map((m) => {
-    const { opponent, outcome, color } = describeForMe(m);
-    const reportedByMe = m.reported_by === state.me.id;
-    const text = reportedByMe
-      ? `You reported vs <b>${escapeHtml(opponent)}</b> (you played ${color}): ${outcome}. Waiting for them to confirm.`
-      : `<b>${escapeHtml(opponent)}</b> reported a game vs you (you played ${color}): ${outcome}.`;
-    const actions = reportedByMe
-      ? `<button data-action="cancel" data-id="${m.id}" class="secondary">Cancel</button>`
-      : `<button data-action="confirm" data-id="${m.id}">Confirm</button>
-         <button data-action="reject" data-id="${m.id}" class="secondary">Reject</button>`;
-    return `<li class="pending-item">
-      <span><span class="date">${escapeHtml(m.played_on)}</span> ${text}</span>
-      <span class="actions">${actions}</span>
+function formatWhen(iso) {
+  return new Date(iso).toLocaleString(undefined, {
+    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+  });
+}
+
+// Describes a challenge from the signed-in player's point of view.
+function describeChallengeForMe(challenge) {
+  const iAmWhite = challenge.white_id === state.me.id;
+  return {
+    opponent: playerName(iAmWhite ? challenge.black_id : challenge.white_id),
+    color: iAmWhite ? 'white' : 'black',
+    when: formatWhen(challenge.scheduled_at),
+  };
+}
+
+function pendingMatchItem(m) {
+  const { opponent, outcome, color } = describeForMe(m);
+  const reportedByMe = m.reported_by === state.me.id;
+  const text = reportedByMe
+    ? `You reported vs <b>${escapeHtml(opponent)}</b> (you played ${color}): ${outcome}. Waiting for them to confirm.`
+    : `<b>${escapeHtml(opponent)}</b> reported a game vs you (you played ${color}): ${outcome}.`;
+  const actions = reportedByMe
+    ? `<button data-action="cancel" data-id="${m.id}" class="secondary">Cancel</button>`
+    : `<button data-action="confirm" data-id="${m.id}">Confirm</button>
+       <button data-action="reject" data-id="${m.id}" class="secondary">Reject</button>`;
+  return `<li class="pending-item">
+    <span><span class="date">${escapeHtml(m.played_on)}</span> ${text}</span>
+    <span class="actions">${actions}</span>
+  </li>`;
+}
+
+function pendingChallengeItem(c) {
+  const { opponent, color, when } = describeChallengeForMe(c);
+  const sentByMe = c.challenger_id === state.me.id;
+  const text = sentByMe
+    ? `You challenged <b>${escapeHtml(opponent)}</b> (you play ${color}). Waiting for them to accept.`
+    : `<b>${escapeHtml(opponent)}</b> challenged you (you play ${color}).`;
+  const actions = sentByMe
+    ? `<button data-action="cancel-challenge" data-id="${c.id}" class="secondary">Cancel</button>`
+    : `<button data-action="accept-challenge" data-id="${c.id}">Accept</button>
+       <button data-action="decline-challenge" data-id="${c.id}" class="secondary">Decline</button>`;
+  return `<li class="pending-item">
+    <span><span class="date">${escapeHtml(when)}</span> ${text}</span>
+    <span class="actions">${actions}</span>
+  </li>`;
+}
+
+function renderPending(matches, challenges) {
+  const items = [...challenges.map(pendingChallengeItem), ...matches.map(pendingMatchItem)];
+  $('pending-section').hidden = items.length === 0;
+  $('pending').innerHTML = items.join('');
+}
+
+function renderUpcoming(challenges) {
+  $('upcoming-section').hidden = challenges.length === 0;
+  $('upcoming').innerHTML = challenges.map((c) => {
+    const { opponent, color, when } = describeChallengeForMe(c);
+    return `<li class="pending-item" data-challenge="${c.id}" data-color="${color}">
+      <span><span class="date">${escapeHtml(when)}</span> vs <b>${escapeHtml(opponent)}</b> (you play ${color})</span>
+      <span class="actions">
+        <select class="outcome" aria-label="Result">
+          <option value="win">I won</option>
+          <option value="loss">I lost</option>
+          <option value="draw">Draw</option>
+        </select>
+        <button data-action="report-challenge" data-id="${c.id}">Report result</button>
+        <button data-action="cancel-challenge" data-id="${c.id}" class="secondary">Cancel</button>
+      </span>
     </li>`;
   }).join('');
 }
@@ -183,9 +237,11 @@ function renderOpponents() {
     .filter((p) => p.user_id && p.id !== state.me?.id)
     .sort((a, b) => a.display_name.localeCompare(b.display_name))
     .map((p) => `<option value="${p.id}">${escapeHtml(p.display_name)}</option>`);
-  $('report-opponent').innerHTML = options.length
+  const html = options.length
     ? '<option value="" disabled selected>Choose…</option>' + options.join('')
-    : '<option value="" disabled selected>Nobody else has signed up yet</option>';
+    : '<option value="" disabled selected>No opponents yet</option>';
+  $('report-opponent').innerHTML = html;
+  $('challenge-opponent').innerHTML = html;
 }
 
 const USER_ICON = $('user-avatar').innerHTML;
@@ -202,8 +258,13 @@ function renderAuth() {
 
   $('sign-in-form').hidden = signedIn;
   $('account').hidden = !signedIn;
-  $('report-section').hidden = !signedIn || !state.me || settingPassword;
-  if (!signedIn) $('pending-section').hidden = true;
+  const canPlay = signedIn && Boolean(state.me) && !settingPassword;
+  $('report-section').hidden = !canPlay;
+  $('challenge-section').hidden = !canPlay;
+  if (!canPlay) {
+    $('pending-section').hidden = true;
+    $('upcoming-section').hidden = true;
+  }
 
   $('set-password-section').hidden = !settingPassword;
   if (settingPassword) {
@@ -254,18 +315,45 @@ async function loadLeaderboard() {
   renderGames(games);
 }
 
-async function loadPending() {
-  if (!state.me) return renderPending([]);
-  const cutoff = new Date(Date.now() - 48 * 3600 * 1000).toISOString();
-  const { data, error } = await supabase
-    .from('matches')
-    .select('id, played_on, white_id, black_id, result, reported_by, created_at')
-    .eq('status', 'pending')
-    .gt('created_at', cutoff)
-    .or(`white_id.eq.${state.me.id},black_id.eq.${state.me.id}`)
-    .order('created_at', { ascending: false });
-  if (error) throw error;
-  renderPending(data);
+const HOUR = 3600 * 1000;
+
+// Pending games and open challenges involving the signed-in player.
+async function loadMyActivity() {
+  if (!state.me || state.passwordSetup) {
+    renderPending([], []);
+    renderUpcoming([]);
+    return;
+  }
+  const me = state.me.id;
+  const [matchesResult, challengesResult] = await Promise.all([
+    supabase
+      .from('matches')
+      .select('id, played_on, white_id, black_id, result, reported_by, created_at')
+      .eq('status', 'pending')
+      .gt('created_at', new Date(Date.now() - 48 * HOUR).toISOString())
+      .or(`white_id.eq.${me},black_id.eq.${me}`)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('challenges')
+      .select('id, challenger_id, challenged_id, white_id, black_id, scheduled_at, status, created_at')
+      .in('status', ['pending', 'accepted'])
+      .or(`challenger_id.eq.${me},challenged_id.eq.${me}`)
+      .order('scheduled_at'),
+  ]);
+  if (matchesResult.error) throw matchesResult.error;
+  if (challengesResult.error) throw challengesResult.error;
+
+  // Same expiry rules as the database functions.
+  const now = Date.now();
+  const challenges = challengesResult.data;
+  const openChallenges = challenges.filter((c) => c.status === 'pending'
+    && Date.parse(c.created_at) > now - 24 * HOUR
+    && Date.parse(c.scheduled_at) > now);
+  const upcoming = challenges.filter((c) => c.status === 'accepted'
+    && Date.parse(c.scheduled_at) > now - 48 * HOUR);
+
+  renderPending(matchesResult.data, openChallenges);
+  renderUpcoming(upcoming);
 }
 
 async function refresh() {
@@ -274,7 +362,7 @@ async function refresh() {
     await loadPlayers();
     renderAuth();
     renderOpponents();
-    await Promise.all([loadLeaderboard(), loadPending()]);
+    await Promise.all([loadLeaderboard(), loadMyActivity()]);
   } catch (err) {
     showBanner('error', `Could not load data: ${err.message}`);
   }
@@ -380,12 +468,17 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') setPanelOpen(false);
 });
 
+// Converts "I played <color> and <outcome>" into white's-point-of-view notation.
+function resultFor(color, outcome) {
+  if (outcome === 'draw') return '1/2-1/2';
+  const whiteWon = (color === 'white') === (outcome === 'win');
+  return whiteWon ? '1-0' : '0-1';
+}
+
 $('report-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const color = $('report-color').value;
-  const outcome = $('report-outcome').value;
-  const whiteWon = (color === 'white') === (outcome === 'win');
-  const result = outcome === 'draw' ? '1/2-1/2' : whiteWon ? '1-0' : '0-1';
+  const result = resultFor(color, $('report-outcome').value);
 
   const button = event.submitter;
   button.disabled = true;
@@ -407,34 +500,105 @@ $('report-form').addEventListener('submit', async (event) => {
   await refresh();
 });
 
-$('pending').addEventListener('click', async (event) => {
+// Local "YYYY-MM-DDTHH:MM" for datetime-local inputs.
+function toLocalInput(date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+// The next :00 or :30 from now.
+function nextHalfHour() {
+  const d = new Date();
+  d.setSeconds(0, 0);
+  d.setMinutes(d.getMinutes() < 30 ? 30 : 60);
+  return d;
+}
+
+function resetChallengeTime() {
+  $('challenge-time').value = toLocalInput(nextHalfHour());
+  $('challenge-time').min = toLocalInput(new Date());
+}
+
+$('challenge-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const scheduledAt = new Date($('challenge-time').value);
+  if (scheduledAt <= new Date()) {
+    showBanner('error', 'Pick a time in the future.');
+    return;
+  }
+
+  const button = event.submitter;
+  button.disabled = true;
+  const { error } = await supabase.rpc('create_challenge', {
+    p_opponent_id: $('challenge-opponent').value,
+    p_color: $('challenge-color').value,
+    p_scheduled_at: scheduledAt.toISOString(),
+  });
+  button.disabled = false;
+
+  if (error) {
+    showBanner('error', error.message);
+    return;
+  }
+  showBanner('notice', 'Challenge sent. It shows up under "Upcoming games" once they accept.');
+  event.target.reset();
+  resetChallengeTime();
+  await refresh();
+});
+
+// One handler for every action button in "Waiting on you" and "Upcoming games".
+const ACTIONS = {
+  confirm: { notice: 'Game confirmed.', run: (id) => supabase.rpc('respond_match', { p_match_id: id, p_accept: true }) },
+  reject: { notice: 'Game rejected.', run: (id) => supabase.rpc('respond_match', { p_match_id: id, p_accept: false }) },
+  cancel: { notice: 'Game cancelled.', run: (id) => supabase.rpc('cancel_match', { p_match_id: id }) },
+  'accept-challenge': {
+    notice: 'Challenge accepted. See you at the board!',
+    run: (id) => supabase.rpc('respond_challenge', { p_challenge_id: id, p_accept: true }),
+  },
+  'decline-challenge': {
+    notice: 'Challenge declined.',
+    run: (id) => supabase.rpc('respond_challenge', { p_challenge_id: id, p_accept: false }),
+  },
+  'cancel-challenge': {
+    notice: 'Challenge cancelled.',
+    run: (id) => supabase.rpc('cancel_challenge', { p_challenge_id: id }),
+  },
+  'report-challenge': {
+    notice: 'Result reported. It counts once your opponent confirms (or after 48 hours).',
+    run: (id, button) => {
+      const item = button.closest('[data-challenge]');
+      const outcome = item.querySelector('.outcome').value;
+      return supabase.rpc('report_challenge_result', {
+        p_challenge_id: id,
+        p_result: resultFor(item.dataset.color, outcome),
+      });
+    },
+  },
+};
+
+async function handleActionClick(event) {
   const button = event.target.closest('button[data-action]');
-  if (!button) return;
-  const id = Number(button.dataset.id);
-  const { action } = button.dataset;
+  const action = ACTIONS[button?.dataset.action];
+  if (!action) return;
 
   button.disabled = true;
-  const { error } = action === 'cancel'
-    ? await supabase.rpc('cancel_match', { p_match_id: id })
-    : await supabase.rpc('respond_match', { p_match_id: id, p_accept: action === 'confirm' });
-
+  const { error } = await action.run(Number(button.dataset.id), button);
   if (error) {
     button.disabled = false;
     showBanner('error', error.message);
     return;
   }
-  showBanner('notice', {
-    confirm: 'Game confirmed.',
-    reject: 'Game rejected.',
-    cancel: 'Game cancelled.',
-  }[action]);
+  showBanner('notice', action.notice);
   await refresh();
-});
+}
+
+$('pending').addEventListener('click', handleActionClick);
+$('upcoming').addEventListener('click', handleActionClick);
 
 // ───────────────────────────── Start ─────────────────────────────
 
 $('report-date').value = today();
 $('report-date').max = today();
+resetChallengeTime();
 
 // Fires once on load (INITIAL_SESSION) and again on sign-in / sign-out.
 supabase.auth.onAuthStateChange((event, session) => {

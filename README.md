@@ -45,6 +45,17 @@ Add a new file under `supabase/migrations/` and apply it with the Supabase CLI:
 supabase db push --remote
 ```
 
+## Challenges
+
+Schedule a game before playing it, for example between meetings:
+
+1. **Challenge someone:** pick an opponent, your color (or random) and a date and time.
+2. The opponent sees it under **Waiting on you** and accepts or declines. An unanswered challenge expires after 24 hours or once its time has passed.
+3. Accepted challenges show up under **Upcoming games**. After playing, either player reports the result there (up to 48 hours after the scheduled time). The result then goes through the usual confirmation.
+4. Either player can call off an accepted challenge.
+
+Games played without a challenge can still be reported directly with **Report a game**.
+
 ## Inviting a player
 
 Supabase dashboard → **Authentication → Users → Add user → Send invitation**, with their `@ccs.cl` email. Other domains are rejected by the database.
