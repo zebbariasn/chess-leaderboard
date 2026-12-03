@@ -14,30 +14,42 @@
         <h1>♟ Office Chess Leaderboard</h1>
         <p id="summary" class="muted">Loading…</p>
       </div>
-      <div id="account" class="account" hidden>
-        <span id="account-name"></span>
-        <button id="sign-out" class="link">Sign out</button>
+      <div class="user-menu">
+        <button id="user-button" class="user-button" aria-haspopup="true" aria-expanded="false">
+          <span id="user-avatar" class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          </span>
+          <span id="user-label">Sign in</span>
+        </button>
+
+        <div id="user-panel" class="user-panel card" hidden>
+          <!-- Signed out -->
+          <form id="sign-in-form" class="panel-form" hidden>
+            <p class="panel-title">Sign in / Create account</p>
+            <label>
+              Work email
+              <input id="sign-in-email" type="email" placeholder="you@ccs.cl" required autocomplete="email">
+            </label>
+            <label>
+              Display name <span class="muted">(new accounts only)</span>
+              <input id="sign-in-name" type="text" placeholder="e.g. Estefan" maxlength="30" autocomplete="nickname">
+            </label>
+            <button type="submit">Send me a sign-in link</button>
+            <p class="muted small">No password: we email you a one-time link.</p>
+          </form>
+
+          <!-- Signed in -->
+          <div id="account" hidden>
+            <p class="panel-title" id="account-name"></p>
+            <p class="muted small" id="account-email"></p>
+            <button id="sign-out" class="secondary">Sign out</button>
+          </div>
+        </div>
       </div>
     </header>
 
     <p id="error" class="banner error" hidden></p>
     <p id="notice" class="banner notice" hidden></p>
-
-    <!-- Signed out -->
-    <section id="sign-in-section" hidden>
-      <h2>Sign in to report games</h2>
-      <form id="sign-in-form" class="card form">
-        <label>
-          Work email
-          <input id="sign-in-email" type="email" placeholder="you@ccs.cl" required autocomplete="email">
-        </label>
-        <label>
-          Display name <span class="muted">(first time only)</span>
-          <input id="sign-in-name" type="text" placeholder="e.g. Estefan" maxlength="30" autocomplete="nickname">
-        </label>
-        <button type="submit">Send me a sign-in link</button>
-      </form>
-    </section>
 
     <!-- Signed in -->
     <section id="pending-section" hidden>

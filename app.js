@@ -182,13 +182,34 @@ function renderOpponents() {
     : '<option value="" disabled selected>Nobody else has signed up yet</option>';
 }
 
+const USER_ICON = $('user-avatar').innerHTML;
+
+function initials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+}
+
 function renderAuth() {
   const signedIn = Boolean(state.session);
-  $('sign-in-section').hidden = signedIn;
-  $('report-section').hidden = !signedIn || !state.me;
+  const name = state.me?.display_name ?? state.session?.user.email ?? '';
+
+  $('sign-in-form').hidden = signedIn;
   $('account').hidden = !signedIn;
+  $('report-section').hidden = !signedIn || !state.me;
   if (!signedIn) $('pending-section').hidden = true;
-  $('account-name').textContent = state.me?.display_name ?? state.session?.user.email ?? '';
+
+  $('user-label').textContent = signedIn ? name : 'Sign in';
+  $('user-avatar').classList.toggle('signed-in', signedIn);
+  if (signedIn) $('user-avatar').textContent = initials(name);
+  else $('user-avatar').innerHTML = USER_ICON;
+
+  $('account-name').textContent = name;
+  $('account-email').textContent = state.session?.user.email ?? '';
+}
+
+function setPanelOpen(open) {
+  $('user-panel').hidden = !open;
+  $('user-button').setAttribute('aria-expanded', String(open));
+  if (open && !state.session) $('sign-in-email').focus();
 }
 
 // ───────────────────────────── Data ─────────────────────────────
@@ -271,10 +292,24 @@ $('sign-in-form').addEventListener('submit', async (event) => {
     showBanner('error', '');
     showBanner('notice', `Check ${email}: we sent you a sign-in link.`);
     event.target.reset();
+    setPanelOpen(false);
   }
 });
 
-$('sign-out').addEventListener('click', () => supabase.auth.signOut());
+$('sign-out').addEventListener('click', () => {
+  setPanelOpen(false);
+  supabase.auth.signOut();
+});
+
+$('user-button').addEventListener('click', () => setPanelOpen($('user-panel').hidden));
+
+// Close the menu when clicking outside it or pressing Escape.
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.user-menu')) setPanelOpen(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setPanelOpen(false);
+});
 
 $('report-form').addEventListener('submit', async (event) => {
   event.preventDefault();

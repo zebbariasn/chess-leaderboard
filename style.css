@@ -108,7 +108,6 @@ footer { margin-top: 2.5rem; font-size: 0.85rem; }
 @media (prefers-color-scheme: dark) { :root { --notice-bg: #1e3322; } }
 
 .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
-.account { display: flex; gap: 0.75rem; align-items: center; font-weight: 600; }
 
 .notice { background: var(--notice-bg); }
 .small { font-size: 0.85rem; margin: 0; }
@@ -159,3 +158,47 @@ tr.me { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 /* Keep the hidden attribute working on elements with a display rule. */
 [hidden] { display: none !important; }
+
+/* ───────── User menu (top-right corner) ───────── */
+
+.user-menu { position: relative; }
+
+.user-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.user-button:hover { border-color: var(--accent); }
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.avatar.signed-in { background: var(--accent); color: var(--card); }
+
+.user-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  width: 280px;
+  padding: 1rem;
+  z-index: 10;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+.panel-form, #account { display: grid; gap: 0.75rem; }
+.panel-form label { display: grid; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; }
+.panel-title { margin: 0; font-weight: 700; }
+#account .small { margin-top: -0.5rem; }
