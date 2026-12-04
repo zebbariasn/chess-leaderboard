@@ -65,7 +65,28 @@
           <div id="account" hidden>
             <p class="panel-title" id="account-name"></p>
             <p class="muted small" id="account-email"></p>
-            <button id="sign-out" class="secondary">Sign out</button>
+
+            <form id="change-name-form" class="panel-form panel-divider">
+              <label>
+                Display name
+                <input id="change-name" type="text" minlength="2" maxlength="30" required autocomplete="nickname">
+              </label>
+              <button type="submit" class="secondary">Save name</button>
+            </form>
+
+            <form id="change-password-form" class="panel-form panel-divider">
+              <label>
+                New password
+                <input id="change-password" type="password" minlength="8" required autocomplete="new-password">
+              </label>
+              <label>
+                Repeat password
+                <input id="change-password-repeat" type="password" minlength="8" required autocomplete="new-password">
+              </label>
+              <button type="submit" class="secondary">Change password</button>
+            </form>
+
+            <button id="sign-out" class="link">Sign out</button>
           </div>
         </div>
       </div>

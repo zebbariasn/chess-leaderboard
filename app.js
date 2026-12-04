@@ -285,6 +285,8 @@ function renderAuth() {
 
   $('account-name').textContent = name;
   $('account-email').textContent = state.session?.user.email ?? '';
+  // Don't overwrite what the user is typing.
+  if (document.activeElement !== $('change-name')) $('change-name').value = state.me?.display_name ?? '';
 }
 
 function setPanelOpen(open) {
@@ -407,6 +409,46 @@ $('sign-in-form').addEventListener('submit', async (event) => {
   showBanner('error', '');
   showBanner('notice', '');
   event.target.reset();
+  setPanelOpen(false);
+});
+
+$('change-name-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  const { error } = await supabase.rpc('set_my_display_name', { p_name: $('change-name').value });
+  button.disabled = false;
+
+  if (error) {
+    showBanner('error', error.message);
+    return;
+  }
+  showBanner('error', '');
+  showBanner('notice', 'Name updated.');
+  setPanelOpen(false);
+  await refresh();
+});
+
+$('change-password-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const password = $('change-password').value;
+  if (password !== $('change-password-repeat').value) {
+    showBanner('error', 'Passwords do not match.');
+    return;
+  }
+
+  const button = event.submitter;
+  button.disabled = true;
+  const { error } = await supabase.auth.updateUser({ password });
+  button.disabled = false;
+
+  if (error) {
+    showBanner('error', `Could not change the password: ${error.message}`);
+    return;
+  }
+  event.target.reset();
+  showBanner('error', '');
+  showBanner('notice', 'Password changed.');
   setPanelOpen(false);
 });
 

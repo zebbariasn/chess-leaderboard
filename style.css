@@ -228,3 +228,5 @@ tr.me { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .panel-title { margin: 0; font-weight: 700; }
 #account .small { margin-top: -0.5rem; }
 .panel-form .link { justify-self: start; font-weight: 500; }
+.panel-divider { border-top: 1px solid var(--border); padding-top: 0.75rem; }
+#account > button.panel-divider { border-top: 0; margin-top: 0.25rem; }
