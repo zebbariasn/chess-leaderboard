@@ -66,6 +66,10 @@ Supabase dashboard → **Authentication → Users → Add user → Send invitati
 - **Authentication → URL Configuration:** set the Site URL to the Vercel URL and add it (plus `http://localhost:3000` for local testing) to the Redirect URLs.
 - **Authentication → Emails → SMTP Settings:** configure a custom SMTP provider. The built-in one only emails project team members (2 per hour), so coworkers would never get their invite or password reset emails.
 
+## Visual effects
+
+The page has a dark "grand hall" look: a 3D glass chess board that replays famous games behind the standings (with 2D and static fallbacks), animated ratings and a podium. It is isolated in `fx/` and can be turned off with `?fx=off`. Details in [docs/fx.md](docs/fx.md).
+
 ## Run locally
 
 ```bash

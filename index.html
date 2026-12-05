@@ -3,9 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>Office Chess Leaderboard</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♟</text></svg>">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fx/fx.css">
+  <!-- Visual effects (fx/). Pinned CDN versions; see docs/fx.md. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "animejs": "https://cdn.jsdelivr.net/npm/animejs@5.0.0/+esm",
+      "chess.js": "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm",
+      "canvas-confetti": "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/+esm"
+    }
+  }
+  </script>
 </head>
 <body>
   <main>
@@ -182,7 +196,18 @@
     </section>
 
     <section>
-      <h2>Standings</h2>
+      <div class="section-head info" id="elo-info">
+        <h2>Standings</h2>
+        <button type="button" class="info-btn" aria-describedby="elo-tip" aria-label="How ratings work">i</button>
+        <div role="tooltip" id="elo-tip" class="info-tip">
+          <p class="info-tip-title">How ratings work</p>
+          <ul>
+            <li>Elo rating &mdash; everyone starts at 1200</li>
+            <li>K-factor 32: each game moves ratings up to &plusmn;32</li>
+            <li>Only confirmed games count</li>
+          </ul>
+        </div>
+      </div>
       <div class="table-wrap card">
         <table>
           <thead>
@@ -207,10 +232,10 @@
       <ul id="games" class="list games"></ul>
     </section>
 
-    <footer class="muted">
-      Elo ratings (everyone starts at 1200, K = 32). Only confirmed games count.
-    </footer>
   </main>
+  <div id="fx-caption" aria-hidden="true"></div>
+  <script type="module" src="fx/index.js"></script>
+  <script type="module" src="tooltip.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

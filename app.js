@@ -324,8 +324,14 @@ async function loadLeaderboard() {
 
   const { standings, games } = computeLeaderboard(data);
   renderSummary(standings, games);
-  renderStandings(standings);
+  // Optional visual effects (fx/) may take over the render to animate the reorder.
+  const takeover = new CustomEvent('fx:standings-will-render', {
+    cancelable: true,
+    detail: { render: () => renderStandings(standings) },
+  });
+  if (window.dispatchEvent(takeover)) renderStandings(standings);
   renderGames(games);
+  window.dispatchEvent(new CustomEvent('fx:standings-rendered', { detail: { standings } }));
 }
 
 const HOUR = 3600 * 1000;
@@ -685,6 +691,7 @@ async function handleActionClick(event) {
     return;
   }
   showBanner('notice', action.notice);
+  if (button.dataset.action === 'confirm') window.dispatchEvent(new CustomEvent('fx:match-confirmed'));
   await refresh();
 }
 
