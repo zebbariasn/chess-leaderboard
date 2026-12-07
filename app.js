@@ -21,6 +21,7 @@ const LINK_TYPE = new URLSearchParams(window.location.hash.slice(1)).get('type')
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { flowType: 'implicit' },
 });
+window.chessSupabase = supabase; // shared with training/training.js (one auth session)
 
 const $ = (id) => document.getElementById(id);
 
@@ -244,6 +245,17 @@ function renderOpponents() {
     : '<option value="" disabled selected>No opponents yet</option>';
   $('report-opponent').innerHTML = html;
   $('challenge-opponent').innerHTML = html;
+
+  // Admin form: every player, keeping the current choice across refreshes.
+  const everyone = [...state.players]
+    .sort((a, b) => a.display_name.localeCompare(b.display_name))
+    .map((p) => `<option value="${p.id}">${escapeHtml(p.display_name)}</option>`)
+    .join('');
+  for (const id of ['admin-white', 'admin-black']) {
+    const selected = $(id).value;
+    $(id).innerHTML = '<option value="" disabled selected>Choose…</option>' + everyone;
+    if (selected && state.players.some((p) => p.id === selected)) $(id).value = selected;
+  }
 }
 
 const USER_ICON = $('user-avatar').innerHTML;
@@ -264,6 +276,7 @@ function renderAuth() {
   const canPlay = signedIn && Boolean(state.me) && !settingPassword;
   $('report-section').hidden = !canPlay;
   $('challenge-section').hidden = !canPlay;
+  $('admin-record-section').hidden = !(canPlay && state.me.is_admin);
   if (!canPlay) {
     $('pending-section').hidden = true;
     $('upcoming-section').hidden = true;
@@ -306,7 +319,11 @@ function setAuthMode(mode) {
 // ───────────────────────────── Data ─────────────────────────────
 
 async function loadPlayers() {
-  const { data, error } = await supabase.from('players').select('id, user_id, display_name');
+  let { data, error } = await supabase.from('players').select('id, user_id, display_name, is_admin');
+  // Before the admin migration (20261207000002) is applied, is_admin doesn't exist: load without it.
+  if (error?.code === '42703') {
+    ({ data, error } = await supabase.from('players').select('id, user_id, display_name'));
+  }
   if (error) throw error;
   state.players = data;
   state.me = state.session
@@ -603,6 +620,38 @@ $('report-form').addEventListener('submit', async (event) => {
   await refresh();
 });
 
+$('admin-record-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const white = $('admin-white').value;
+  const black = $('admin-black').value;
+  if (white === black) {
+    showBanner('error', 'White and black must be different players.');
+    return;
+  }
+
+  const button = event.submitter;
+  button.disabled = true;
+  const { error } = await supabase.rpc('admin_report_match', {
+    p_white_id: white,
+    p_black_id: black,
+    p_result: $('admin-result').value,
+    p_played_on: $('admin-date').value,
+  });
+  button.disabled = false;
+
+  if (error) {
+    showBanner('error', error.message);
+    return;
+  }
+  showBanner('error', '');
+  showBanner('notice', `Game recorded: ${playerName(white)} vs ${playerName(black)}.`);
+  event.target.reset();
+  $('admin-white').value = '';
+  $('admin-black').value = '';
+  $('admin-date').value = today();
+  await refresh();
+});
+
 // Local "YYYY-MM-DDTHH:MM" for datetime-local inputs.
 function toLocalInput(date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -702,6 +751,8 @@ $('upcoming').addEventListener('click', handleActionClick);
 
 $('report-date').value = today();
 $('report-date').max = today();
+$('admin-date').value = today();
+$('admin-date').max = today();
 resetChallengeTime();
 
 // Fires once on load (INITIAL_SESSION) and again on sign-in / sign-out.

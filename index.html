@@ -22,6 +22,7 @@
   </script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="fx/fx.css">
+  <link rel="stylesheet" href="training/training.css">
   <!-- Visual effects (fx/). Pinned CDN versions; see docs/fx.md. -->
   <script type="importmap">
   {
@@ -37,7 +38,7 @@
 </head>
 <body>
   <div class="board-bg" aria-hidden="true"><div class="board" id="board"></div></div>
-  <main>
+  <main data-view="leaderboard">
     <header class="top">
       <div>
         <h1>♟ Office Chess Leaderboard</h1>
@@ -127,8 +128,110 @@
       </div>
     </header>
 
+    <nav class="view-tabs" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" data-view-tab="leaderboard" aria-selected="true">Leaderboard</button>
+      <button type="button" role="tab" data-view-tab="play" aria-selected="false">Play <span id="inbox-badge" class="tab-badge" hidden></span></button>
+      <button type="button" role="tab" data-view-tab="training" aria-selected="false">Training</button>
+    </nav>
+
     <p id="error" class="banner error" hidden></p>
     <p id="notice" class="banner notice" hidden></p>
+
+    <!-- Daily training (training/). Filled by training/training.js; see docs/training.md. -->
+    <section id="training-section" data-in="training">
+      <p id="training-message" class="banner warning" hidden></p>
+      <p id="training-signed-out" class="muted small" hidden>You can solve puzzles signed out, but your progress is only kept in this browser.</p>
+
+      <!-- Home: daily training on top, the full catalog below -->
+      <div id="training-home" data-tr-view="home">
+        <button type="button" id="tr-daily-card" class="tr-daily card">
+          <span class="tr-daily-text">
+            <span class="tr-daily-title">Daily training</span>
+            <span class="muted small">3 tactics · 2 openings · 2 endgames, the same for everyone</span>
+          </span>
+          <span class="tr-daily-stats">
+            <span id="tr-daily-progress" class="tr-daily-progress"></span>
+            <span id="tr-daily-streak" class="muted small"></span>
+          </span>
+        </button>
+
+        <h2>Practice</h2>
+        <div id="tr-categories" class="tr-categories"></div>
+
+        <h2>Training streaks</h2>
+        <div class="table-wrap card">
+          <table>
+            <thead>
+              <tr><th class="left">Player</th><th>Streak</th><th>Solved today</th></tr>
+            </thead>
+            <tbody id="training-standings"></tbody>
+          </table>
+        </div>
+        <p class="muted small tr-credit">Puzzles from the Lichess puzzle database (CC0). A streak counts days with at least one puzzle solved, daily or practice.</p>
+      </div>
+
+      <!-- Today's set -->
+      <div id="training-daily" data-tr-view="daily" hidden>
+        <div class="tr-view-top">
+          <button type="button" class="link" data-tr-home>← Training</button>
+          <span id="training-progress" class="muted small"></span>
+        </div>
+        <h2>Daily training</h2>
+        <div id="training-list"></div>
+      </div>
+
+      <!-- One category of the catalog -->
+      <div id="training-category" data-tr-view="category" hidden>
+        <div class="tr-view-top">
+          <button type="button" class="link" data-tr-home>← Training</button>
+          <span id="tr-cat-count" class="muted small"></span>
+        </div>
+        <h2 id="tr-cat-title"></h2>
+        <div class="tr-filters">
+          <label class="tr-filter">
+            <span id="tr-filter-label" class="small">Theme</span>
+            <select id="tr-filter"></select>
+          </label>
+          <label class="tr-toggle small">
+            <input type="checkbox" id="tr-hide-done"> Hide done
+          </label>
+          <button type="button" id="tr-continue">Continue →</button>
+        </div>
+        <div id="tr-cat-list" class="tr-cards"></div>
+        <div class="tr-pager">
+          <button type="button" id="tr-prev" class="secondary">← Previous</button>
+          <span id="tr-page" class="muted small"></span>
+          <button type="button" id="tr-more" class="secondary">Next →</button>
+        </div>
+      </div>
+
+      <div id="training-solver" data-tr-view="solver" hidden>
+        <div class="tr-solver-top">
+          <button type="button" id="tr-back" class="link">← Back</button>
+          <div>
+            <p id="tr-solver-title" class="tr-solver-title"></p>
+            <p id="tr-solver-chips" class="muted small"></p>
+          </div>
+        </div>
+        <div class="tr-board-wrap">
+          <div id="training-board"></div>
+          <div id="tr-promotion" class="tr-promotion card" hidden>
+            <p class="small">Promote to</p>
+            <button type="button" data-piece="q">♛︎</button>
+            <button type="button" data-piece="r">♜︎</button>
+            <button type="button" data-piece="b">♝︎</button>
+            <button type="button" data-piece="n">♞︎</button>
+            <button type="button" class="link small">Cancel</button>
+          </div>
+        </div>
+        <p id="tr-solver-message" class="tr-solver-message" aria-live="polite"></p>
+        <div class="tr-actions">
+          <button type="button" id="tr-hint" class="secondary">Hint</button>
+          <button type="button" id="tr-solution" class="secondary">Show solution</button>
+          <button type="button" id="tr-next">Next puzzle →</button>
+        </div>
+      </div>
+    </section>
 
     <!-- Shown after following an invite or password-reset link -->
     <section id="set-password-section" hidden>
@@ -151,17 +254,23 @@
     </section>
 
     <!-- Signed in -->
-    <section id="pending-section" hidden>
+    <!-- Play: shown when nothing is waiting (views.js) -->
+    <section id="inbox-empty" data-in="play" hidden>
+      <h2>Waiting on you</h2>
+      <p class="card empty" id="inbox-empty-text"></p>
+    </section>
+
+    <section id="pending-section" data-in="play" hidden>
       <h2>Waiting on you</h2>
       <ul id="pending" class="list"></ul>
     </section>
 
-    <section id="upcoming-section" hidden>
+    <section id="upcoming-section" data-in="play" hidden>
       <h2>Upcoming games</h2>
       <ul id="upcoming" class="list"></ul>
     </section>
 
-    <section id="challenge-section" hidden>
+    <section id="challenge-section" data-in="play" hidden>
       <h2>Challenge someone</h2>
       <form id="challenge-form" class="card form">
         <label>
@@ -185,7 +294,7 @@
       </form>
     </section>
 
-    <section id="report-section" hidden>
+    <section id="report-section" data-in="play" hidden>
       <h2>Report a game</h2>
       <form id="report-form" class="card form">
         <label>
@@ -216,7 +325,36 @@
       </form>
     </section>
 
-    <section>
+    <!-- Admins only (players.is_admin) -->
+    <section id="admin-record-section" data-in="play" hidden>
+      <h2 class="with-chip">Record a game <span class="chip-admin">Admin</span></h2>
+      <form id="admin-record-form" class="card form">
+        <label>
+          White
+          <select id="admin-white" required></select>
+        </label>
+        <label>
+          Black
+          <select id="admin-black" required></select>
+        </label>
+        <label>
+          Result
+          <select id="admin-result">
+            <option value="1-0">White won</option>
+            <option value="0-1">Black won</option>
+            <option value="1/2-1/2">Draw</option>
+          </select>
+        </label>
+        <label>
+          Date
+          <input id="admin-date" type="date" required>
+        </label>
+        <button type="submit">Record game</button>
+        <p class="muted small">Recorded games count right away, no confirmation needed.</p>
+      </form>
+    </section>
+
+    <section data-in="leaderboard">
       <div class="section-head info" id="elo-info">
         <h2>Standings</h2>
         <button type="button" class="info-btn" aria-describedby="elo-tip" aria-label="How ratings work">i</button>
@@ -248,7 +386,7 @@
       </div>
     </section>
 
-    <section>
+    <section data-in="leaderboard">
       <h2>Recent games</h2>
       <ul id="games" class="list games"></ul>
     </section>
@@ -258,6 +396,8 @@
   <script src="bg.js"></script>
   <script type="module" src="fx/index.js"></script>
   <script type="module" src="tooltip.js"></script>
+  <script type="module" src="views.js"></script>
   <script type="module" src="app.js"></script>
+  <script type="module" src="training/training.js"></script>
 </body>
 </html>

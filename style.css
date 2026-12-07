@@ -383,3 +383,60 @@ html:not([data-look='performance']) .look-performance { display: none; }
 .piece-w { color: #fbf6ea; text-shadow: 0 0 1px #2a2118, 0 0 1px #2a2118, 0 3px 6px rgb(0 0 0 / 0.45); }
 .piece-b { color: #1c1814; text-shadow: 0 0 1px #f2e6cf, 0 3px 6px rgb(0 0 0 / 0.45); }
 .piece.entering, .piece.captured { opacity: 0; scale: 0.4; }
+
+/* ───────── Section tabs: Leaderboard | Play | Training (views.js) ───────── */
+
+.view-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin: 1.25rem 0 0;
+  padding: 0.25rem;
+  border: 1px solid var(--glass-border, var(--border));
+  border-radius: 999px;
+  background: rgb(18 18 20 / 0.6);
+}
+.view-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.view-tabs button:hover { color: var(--text); box-shadow: none; }
+.view-tabs button[aria-selected='true'] { background: var(--accent); color: #1a1408; }
+
+.tab-badge {
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--down);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2rem;
+  text-align: center;
+}
+
+/* Only the sections of the active view are shown (app.js still manages their own `hidden`). */
+main[data-view='leaderboard'] > section[data-in]:not([data-in='leaderboard']),
+main[data-view='play'] > section[data-in]:not([data-in='play']),
+main[data-view='training'] > section[data-in]:not([data-in='training']) { display: none !important; }
+
+/* ───────── Admin: record a game ───────── */
+
+.with-chip { display: flex; align-items: center; gap: 0.5rem; }
+.chip-admin {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: none;
+}

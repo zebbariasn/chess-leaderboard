@@ -37,6 +37,16 @@ Games from before the Supabase migration belong to players without an account. T
 update public.players set email = 'name@ccs.cl' where display_name = 'Zev';
 ```
 
+## Admins
+
+An admin can record a game between any two players from the **Play** tab ("Record a game"). It counts right away, with no confirmation. Nobody is an admin by default; make someone one in the Supabase SQL editor:
+
+```sql
+update public.players set is_admin = true where email = 'name@ccs.cl';
+```
+
+Set it back to `false` to remove the role. Undo the whole feature with `supabase/rollback/admin_down.sql`.
+
 ## Changing the database
 
 Add a new file under `supabase/migrations/` and apply it with the Supabase CLI:

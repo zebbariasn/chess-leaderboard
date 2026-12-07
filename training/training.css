@@ -1,0 +1,212 @@
+/* Daily training (training/). Removing this file and its <link> removes every style here. */
+
+#training-signed-out { margin: 1rem 0 0; }
+#training-message { margin: 1rem 0 0; }
+
+/* ───────── Home: daily card ───────── */
+
+.tr-daily {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  text-align: left;
+  font-weight: 400;
+  color: var(--text);
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background:
+    linear-gradient(135deg, rgb(216 180 106 / 0.18), rgb(216 180 106 / 0.04) 60%),
+    rgb(18 18 20 / 0.86);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.tr-daily:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--accent-glow) !important; }
+.tr-daily-text, .tr-daily-stats { display: grid; gap: 0.2rem; }
+.tr-daily-stats { text-align: right; flex-shrink: 0; }
+.tr-daily-title { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+.tr-daily-progress { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tr-daily-done { border-color: color-mix(in srgb, var(--up) 60%, transparent); }
+.tr-daily-done .tr-daily-progress { color: var(--up); }
+
+@media (max-width: 480px) {
+  .tr-daily { flex-direction: column; align-items: stretch; }
+  .tr-daily-stats { text-align: left; }
+}
+
+/* ───────── Home: catalog by category ───────── */
+
+.tr-categories { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+.tr-category { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.9rem 1rem; }
+.tr-category-open {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0;
+  text-align: left;
+  font-weight: 400;
+  background: none;
+  color: var(--text);
+}
+.tr-category-open:hover { box-shadow: none !important; }
+.tr-category-open:hover .tr-category-title { color: var(--accent); }
+.tr-category-title { font-size: 1.05rem; font-weight: 700; }
+.tr-category-count { font-variant-numeric: tabular-nums; color: var(--muted); }
+.tr-bar { display: block; height: 4px; border-radius: 999px; background: rgb(255 255 255 / 0.08); overflow: hidden; }
+.tr-bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.tr-category-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: auto; padding-top: 0.2rem; }
+.tr-category-actions button { flex: 1; white-space: nowrap; }
+.tr-category-actions button:disabled { opacity: 0.4; cursor: default; }
+
+/* ───────── Daily list and category view ───────── */
+
+.tr-view-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 1.5rem 0 0; }
+.tr-view-top + h2 { margin-top: 0.75rem; }
+
+.tr-filters { display: flex; align-items: end; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+.tr-filter { display: grid; gap: 0.3rem; flex: 1 1 220px; min-width: 0; font-weight: 600; }
+.tr-toggle { display: flex; align-items: center; gap: 0.4rem; height: 2.5rem; cursor: pointer; white-space: nowrap; }
+.tr-toggle input { width: auto; height: auto; accent-color: var(--accent); }
+#tr-continue { height: 2.5rem; white-space: nowrap; }
+#tr-continue:disabled { opacity: 0.4; cursor: default; }
+
+.tr-empty { grid-column: 1 / -1; text-align: center; padding: 1.5rem 0; margin: 0; }
+
+.tr-pager { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.9rem; }
+.tr-pager button:disabled { opacity: 0.4; cursor: default; }
+
+/* ───────── Puzzle cards ───────── */
+
+.tr-group h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.tr-cards { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+
+.tr-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0.85rem;
+  text-align: left;
+  font-weight: 400;
+  color: var(--text);
+  background: rgb(18 18 20 / 0.86);
+  border: 1px solid var(--glass-border, var(--border));
+  border-radius: 10px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.tr-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+button.tr-card:hover { box-shadow: none; }
+
+.tr-card-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.tr-rating { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tr-status { font-size: 0.75rem; color: var(--muted); }
+.tr-solved .tr-status { color: var(--up); }
+.tr-failed .tr-status { color: var(--accent); }
+.tr-solution .tr-status { color: var(--down); }
+.tr-solved { border-color: color-mix(in srgb, var(--up) 45%, transparent); }
+
+.tr-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.tr-chip {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: rgb(255 255 255 / 0.06);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tr-credit { margin-top: 0.75rem; }
+
+/* ───────── Solver ───────── */
+
+.tr-solver-top { display: flex; align-items: flex-start; gap: 1rem; margin: 1.5rem 0 1rem; }
+.tr-solver-top > div { margin-left: auto; text-align: right; }
+.tr-solver-title { margin: 0; font-weight: 700; color: var(--accent); }
+#tr-solver-chips { margin: 0; }
+
+.tr-board-wrap { position: relative; width: min(100%, 480px); margin: 0 auto; }
+
+.tr-solver-message { min-height: 1.5em; margin: 0.9rem 0 0.6rem; text-align: center; font-weight: 600; }
+.tr-solver-message.good { color: var(--up); }
+.tr-solver-message.bad { color: var(--down); }
+
+.tr-actions { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+
+.tr-promotion {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  z-index: 5;
+}
+.tr-promotion p { margin: 0 0.3rem 0 0; white-space: nowrap; }
+.tr-promotion button[data-piece] { width: 44px; height: 44px; padding: 0; font-size: 30px; line-height: 1; }
+
+/* ───────── Board (training/board.js) ───────── */
+
+.tb-board {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  user-select: none;
+  touch-action: none; /* dragging pieces must not scroll the page */
+}
+
+.tb-sq { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; aspect-ratio: 1; }
+.tb-light { background: var(--square-light, #e8d6b0); }
+.tb-dark { background: var(--square-dark, #b0875c); }
+
+/* Coordinates on the edge squares. */
+.tb-sq[data-rank]::before,
+.tb-sq[data-file]::after { position: absolute; font-size: 2.2cqi; font-weight: 700; opacity: 0.7; pointer-events: none; }
+.tb-sq[data-rank]::before { content: attr(data-rank); top: 0.4cqi; left: 0.6cqi; }
+.tb-sq[data-file]::after { content: attr(data-file); bottom: 0.2cqi; right: 0.7cqi; }
+.tb-light::before, .tb-light::after { color: var(--square-dark, #b0875c); }
+.tb-dark::before, .tb-dark::after { color: var(--square-light, #e8d6b0); }
+
+.tb-last { box-shadow: inset 0 0 0 100cqi rgb(255 214 64 / 0.32); }
+.tb-selected { box-shadow: inset 0 0 0 100cqi rgb(120 200 255 / 0.35); }
+.tb-hint { box-shadow: inset 0 0 0 100cqi rgb(102 187 106 / 0.5); }
+.tb-wrong { box-shadow: inset 0 0 0 100cqi rgb(239 83 80 / 0.5); }
+
+/* Legal destinations: a dot on empty squares, a ring on captures. */
+/* Painted as background images so they don't clash with the coordinate labels. */
+.tb-target { background-image: radial-gradient(circle, rgb(20 20 20 / 0.28) 15%, transparent 16%); }
+.tb-target.tb-capture { background-image: radial-gradient(circle, transparent 60%, rgb(20 20 20 / 0.3) 62%, rgb(20 20 20 / 0.3) 70%, transparent 72%); }
+
+.tb-piece {
+  position: relative;
+  z-index: 1;
+  font-size: 9.6cqi;
+  line-height: 1;
+  cursor: grab;
+}
+.tb-w { color: #fbf6ea; text-shadow: 0 0 1px #2a2118, 0 0 1px #2a2118, 0 2px 4px rgb(0 0 0 / 0.4); }
+.tb-b { color: #1c1814; text-shadow: 0 0 1px #f2e6cf, 0 2px 4px rgb(0 0 0 / 0.35); }
+.tb-dragging { z-index: 10; cursor: grabbing; scale: 1.12; pointer-events: none; }
+.tb-moving { z-index: 10; transition: transform 0.22s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-card, .tb-moving { transition: none; }
+}
+.tr-actions button:disabled { opacity: 0.4; cursor: default; }
