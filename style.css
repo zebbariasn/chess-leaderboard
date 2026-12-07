@@ -33,6 +33,63 @@ main {
   padding: 2rem 1rem 3rem;
 }
 
+/* ───────── Performance mode: drifting chessboard + central island ─────────
+   html[data-look="performance"] is set by the inline script in index.html (toggle in the header).
+   Fancy mode (the default) uses fx/ instead and never shows .board-bg. */
+
+:root {
+  --square-light: #e8d6b0;
+  --square-dark: #b0875c;
+  --square-size: 64px;
+  --veil: rgb(14 14 16 / 0.72);
+}
+
+html[data-look='performance'] main {
+  max-width: 860px;
+  margin: 3rem auto;
+  padding: 2rem 2rem 2.5rem;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.35), 0 2px 8px rgb(0 0 0 / 0.15);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+@media (max-width: 900px) {
+  html[data-look='performance'] main { margin: 1rem; padding: 1.25rem 1rem 2rem; border-radius: 16px; }
+}
+
+/* fx.css vignette is not needed: the board has its own veil. */
+html[data-look='performance'] body::before { display: none; }
+
+.board-bg { display: none; }
+html[data-look='performance'] .board-bg {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+/* Larger than the viewport so its edges never show while it drifts (bg.js moves it ±200px). */
+.board {
+  position: absolute;
+  inset: -260px;
+  background: repeating-conic-gradient(var(--square-dark) 0 25%, var(--square-light) 0 50%)
+              0 0 / calc(var(--square-size) * 2) calc(var(--square-size) * 2);
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+  will-change: transform;
+}
+
+.board-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--veil);
+}
+
 h1 { margin: 0; font-size: 1.9rem; }
 h2 { font-size: 1.15rem; margin: 2rem 0 0.75rem; color: var(--accent); }
 
@@ -174,6 +231,21 @@ tr.me { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 /* ───────── User menu (top-right corner) ───────── */
 
+.header-actions { display: flex; align-items: center; gap: 0.5rem; }
+
+.look-toggle {
+  height: 38px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  background: rgb(18 18 20 / 0.86);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  font-size: 0.85rem;
+}
+.look-toggle:hover { border-color: var(--accent); }
+html[data-look='performance'] .look-fancy,
+html:not([data-look='performance']) .look-performance { display: none; }
+
 .user-menu { position: relative; }
 
 .user-button {
@@ -292,3 +364,22 @@ tr.me { background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .info-tip { transform: none; }
   .info[data-open] .info-tip { transition: none; }
 }
+
+/* Background pieces (positioned and moved by bg.js) */
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--square-size);
+  height: var(--square-size);
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--square-size) * 0.78);
+  line-height: 1;
+  transition: transform 0.7s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.5s ease, scale 0.5s ease;
+  user-select: none;
+  pointer-events: none;
+}
+.piece-w { color: #fbf6ea; text-shadow: 0 0 1px #2a2118, 0 0 1px #2a2118, 0 3px 6px rgb(0 0 0 / 0.45); }
+.piece-b { color: #1c1814; text-shadow: 0 0 1px #f2e6cf, 0 3px 6px rgb(0 0 0 / 0.45); }
+.piece.entering, .piece.captured { opacity: 0; scale: 0.4; }

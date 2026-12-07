@@ -74,6 +74,13 @@ Junto a "Standings" hay un botón ⓘ (`#elo-info` en `index.html`, estilos en `
 
 Constantes al inicio de `fx/board3d.js` (antes -> ahora): `EXPOSURE` 0.95 (en dividido antes 1.14) -> 0.95; `ENV_INTENSITY` 0.55 (en dividido antes 0.75) -> 0.55; `BLOOM_STRENGTH` 0.6 -> 0.45; `BLOOM_THRESHOLD` 0.6 -> 0.7; `BLOOM_RADIUS` 0.7; `GLOW_BASE` (emisivo de las casillas de la última jugada) 0.95 -> 0.7; `GLOW_PULSE` 0.3 -> 0.2; `FILL_LIGHT` (luz dorada central) 24 -> 18. En 2D (`fx/fx.css`) se bajó el `text-shadow` de las piezas y el brillo de las casillas resaltadas. Para más o menos brillo, cambia solo esos valores.
 
+## Modo fancy / performance
+
+El botón del encabezado (`#look-toggle`) alterna entre dos fondos y guarda la elección en `localStorage` (`look`). Un script en el `<head>` de `index.html` pone `data-look="fancy|performance"` en `<html>` antes de cargar los estilos y recarga la página al cambiar.
+
+- `fancy` (por defecto): este módulo `fx/`.
+- `performance`: `fx/index.js` no hace nada (no pone `data-fx`) y `bg.js` muestra el tablero infinito que se desliza, con piezas Unicode moviéndose y el contenido en una isla central. Sin three.js ni WebGL.
+
 ## Apagar o forzar el modo
 
 - `?fx=off`: sin fondo ni efectos de UI (la app queda con el tema oscuro y las tarjetas de vidrio).

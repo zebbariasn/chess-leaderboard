@@ -6,6 +6,20 @@
   <meta name="color-scheme" content="dark">
   <title>Office Chess Leaderboard</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♟</text></svg>">
+  <!-- Background look: "fancy" (fx/, 3D) or "performance" (bg.js). Set before styles load to avoid a flash. -->
+  <script>
+    (() => {
+      const KEY = 'look';
+      let look = 'fancy';
+      try { if (localStorage.getItem(KEY) === 'performance') look = 'performance'; } catch {}
+      document.documentElement.dataset.look = look;
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('#look-toggle')) return;
+        try { localStorage.setItem(KEY, look === 'performance' ? 'fancy' : 'performance'); } catch {}
+        location.reload(); // each look sets up its own background on load
+      });
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="fx/fx.css">
   <!-- Visual effects (fx/). Pinned CDN versions; see docs/fx.md. -->
@@ -22,12 +36,18 @@
   </script>
 </head>
 <body>
+  <div class="board-bg" aria-hidden="true"><div class="board" id="board"></div></div>
   <main>
     <header class="top">
       <div>
         <h1>♟ Office Chess Leaderboard</h1>
         <p id="summary" class="muted">Loading…</p>
       </div>
+      <div class="header-actions">
+      <button type="button" id="look-toggle" class="look-toggle">
+        <span class="look-fancy" title="Switch to performance mode">✨ Fancy</span>
+        <span class="look-performance" title="Switch to fancy mode">⚡ Performance</span>
+      </button>
       <div class="user-menu">
         <button id="user-button" class="user-button" aria-haspopup="true" aria-expanded="false">
           <span id="user-avatar" class="avatar" aria-hidden="true">
@@ -103,6 +123,7 @@
             <button id="sign-out" class="link">Sign out</button>
           </div>
         </div>
+      </div>
       </div>
     </header>
 
@@ -234,6 +255,7 @@
 
   </main>
   <div id="fx-caption" aria-hidden="true"></div>
+  <script src="bg.js"></script>
   <script type="module" src="fx/index.js"></script>
   <script type="module" src="tooltip.js"></script>
   <script type="module" src="app.js"></script>

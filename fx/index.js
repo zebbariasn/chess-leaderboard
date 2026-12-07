@@ -47,6 +47,9 @@ async function use3D() {
 }
 
 async function start() {
+  // Performance mode (toggle in the header) uses bg.js instead: leave the page untouched.
+  if (document.documentElement.dataset.look === 'performance') return;
+
   if (mode === 'off') {
     document.documentElement.dataset.fx = 'off';
     return;
