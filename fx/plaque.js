@@ -10,7 +10,7 @@ export function figurine(san, color) {
   return san.replace(/^[KQRBN]/, (p) => set[p]).replace(/=([QRBN])/, (_, p) => `=${set[p]}`);
 }
 
-const RESULTS = { '1-0': 'White wins', '0-1': 'Black wins', '1/2-1/2': 'Draw' };
+const RESULTS = { '1-0': 'Ganan las blancas', '0-1': 'Ganan las negras', '1/2-1/2': 'Tablas' };
 
 function el(tag, className, parent) {
   const node = document.createElement(tag);
@@ -44,7 +44,7 @@ export function createPlaque(root) {
     black.textContent = game.black;
     meta.textContent = `${game.city} ${game.year} \u00B7 ${game.nickname}`;
     num.textContent = '';
-    san.textContent = 'Opening position';
+    san.textContent = 'Posición inicial';
     note.textContent = '';
     flag.textContent = '';
     flag.className = 'pl-flag';
@@ -59,7 +59,7 @@ export function createPlaque(root) {
     note.textContent = move.note ?? '';
     const mate = move.san.endsWith('#');
     const check = move.san.endsWith('+');
-    flag.textContent = mate ? 'Checkmate' : check ? 'Check' : '';
+    flag.textContent = mate ? 'Jaque mate' : check ? 'Jaque' : '';
     flag.className = `pl-flag${mate ? ' is-mate' : check ? ' is-check' : ''}`;
     chip.className = `pl-chip${move.note === '!!' ? ' is-brilliant' : ''}${check ? ' is-check' : ''}${mate ? ' is-mate' : ''}`;
     progress(move.ply, total);
@@ -82,7 +82,7 @@ export function createPlaque(root) {
   /** Static tier (reduced motion): the game and its final position, no motion. */
   function setFinal(game) {
     setGame(game);
-    san.textContent = 'Final position';
+    san.textContent = 'Posición final';
     chip.className = 'pl-chip is-idle';
     progress(1, 1);
     setResult(game);

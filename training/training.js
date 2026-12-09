@@ -9,13 +9,14 @@ import { createBoard } from './board.js';
 const $ = (id) => document.getElementById(id);
 
 const CATEGORIES = ['tactic', 'opening', 'endgame'];
-const CATEGORY_TITLES = { tactic: 'Tactics', opening: 'Openings', endgame: 'Endgames' };
+const CATEGORY_TITLES = { tactic: 'Tácticas', opening: 'Aperturas', endgame: 'Finales' };
+const CATEGORY_SINGULAR = { tactic: 'Táctica', opening: 'Apertura', endgame: 'Final' };
 const CATEGORY_BLURB = {
-  tactic: 'Forks, pins, mates and sacrifices from the middlegame.',
-  opening: 'Traps and tricks from the first moves, by opening.',
-  endgame: 'Rook, pawn and queen endings.',
+  tactic: 'Horquillas, clavadas, mates y sacrificios del medio juego.',
+  opening: 'Trampas y trucos de las primeras jugadas, por apertura.',
+  endgame: 'Finales de torres, peones y dama.',
 };
-const STATUS_LABEL = { todo: 'To do', solved: 'Solved', failed: 'With mistakes', solution: 'Solution shown' };
+const STATUS_LABEL = { todo: 'Pendiente', solved: 'Resuelto', failed: 'Con errores', solution: 'Solución vista' };
 const PAGE_SIZE = 24;
 const OPPONENT_DELAY = 600;   // ms before the opponent replies
 const WRONG_MOVE_MS = 700;    // how long a wrong move stays on the board
@@ -199,7 +200,7 @@ async function refresh() {
     if (currentView() === 'category') await renderCategory();
   } catch (err) {
     console.warn('[training]', err);
-    showMessage('Could not load the training. Try again in a moment.');
+    showMessage('No se pudo cargar el entrenamiento. Inténtalo de nuevo en un momento.');
   }
 }
 
@@ -221,24 +222,40 @@ function showMessage(text) {
 function renderNotSetUp() {
   show(null);
   $('training-signed-out').hidden = true;
-  showMessage('Training isn’t set up yet. Come back soon.');
+  showMessage('El entrenamiento aún no está configurado. Vuelve pronto.');
 }
 
 // ───────── Labels ─────────
 
+// Display labels for Lichess themes. Unknown themes fall back to a readable English phrase.
 const THEME_LABELS = {
-  attackingF2F7: 'Attacking f2/f7', enPassant: 'En passant', xRayAttack: 'X-ray attack',
-  backRankMate: 'Back rank mate', doubleCheck: 'Double check', hookMate: 'Hook mate',
-  smotheredMate: 'Smothered mate', arabianMate: 'Arabian mate', anastasiaMate: 'Anastasia mate',
-  bodenMate: 'Boden mate', dovetailMate: 'Dovetail mate', castling: 'Castling',
+  mate: 'Jaque mate', mateIn1: 'Mate en 1', mateIn2: 'Mate en 2', mateIn3: 'Mate en 3',
+  mateIn4: 'Mate en 4', mateIn5: 'Mate en 5',
+  fork: 'Horquilla', pin: 'Clavada', skewer: 'Ensartada', sacrifice: 'Sacrificio',
+  discoveredAttack: 'Ataque descubierto', discoveredCheck: 'Jaque descubierto', doubleCheck: 'Jaque doble',
+  deflection: 'Desviación', attraction: 'Atracción', clearance: 'Despeje', interference: 'Interferencia',
+  intermezzo: 'Jugada intermedia', quietMove: 'Jugada tranquila', zugzwang: 'Zugzwang',
+  hangingPiece: 'Pieza colgada', trappedPiece: 'Pieza atrapada', capturingDefender: 'Captura del defensor',
+  defensiveMove: 'Jugada defensiva', exposedKing: 'Rey expuesto', advancedPawn: 'Peón avanzado',
+  promotion: 'Coronación', underPromotion: 'Subpromoción', enPassant: 'Al paso',
+  kingsideAttack: 'Ataque en el flanco de rey', queensideAttack: 'Ataque en el flanco de dama',
+  attackingF2F7: 'Ataque a f2/f7', xRayAttack: 'Ataque de rayos X', castling: 'Enroque',
+  rookEndgame: 'Final de torres', pawnEndgame: 'Final de peones', queenEndgame: 'Final de damas',
+  bishopEndgame: 'Final de alfiles', knightEndgame: 'Final de caballos', queenRookEndgame: 'Final de dama y torre',
+  backRankMate: 'Mate del pasillo', smotheredMate: 'Mate ahogado', arabianMate: 'Mate árabe',
+  anastasiaMate: 'Mate de Anastasia', bodenMate: 'Mate de Boden', dovetailMate: 'Mate de cola de milano',
+  hookMate: 'Mate del gancho', operaMate: 'Mate de la ópera', pillsburysMate: 'Mate de Pillsbury',
+  epauletteMate: 'Mate de charreteras', swallowstailMate: 'Mate de cola de golondrina',
+  vukovicMate: 'Mate de Vuković', doubleBishopMate: 'Mate de los dos alfiles', cornerMate: 'Mate de esquina',
+  balestraMate: 'Mate de Balestra', triangleMate: 'Mate del triángulo',
 };
-// "mateIn2" → "Mate in 2", "rookEndgame" → "Rook endgame".
+// Fallback: "someTheme" → "Some theme".
 function themeLabel(theme) {
   if (THEME_LABELS[theme]) return THEME_LABELS[theme];
   const words = theme.replace(/([a-z])([A-Z0-9])/g, '$1 $2').toLowerCase();
   return words[0].toUpperCase() + words.slice(1);
 }
-// "Kings_Gambit_Accepted" → "Kings Gambit Accepted".
+// "Kings_Gambit_Accepted" → "Kings Gambit Accepted" (opening names stay in English).
 const openingLabel = (tag) => tag.replace(/_/g, ' ');
 const filterLabel = (category, value) => (category === 'opening' ? openingLabel(value) : themeLabel(value));
 
@@ -259,11 +276,11 @@ function myStanding() {
 function renderHome() {
   const done = state.daily.filter((p) => statusOf(p.id) !== 'todo').length;
   const total = state.daily.length;
-  $('tr-daily-progress').textContent = `${done} / ${total} done`;
+  $('tr-daily-progress').textContent = `${done} / ${total} resueltos`;
   $('tr-daily-card').classList.toggle('tr-daily-done', total > 0 && done === total);
 
   const streak = myStanding()?.streak ?? 0;
-  $('tr-daily-streak').textContent = !signedIn() ? '' : streak ? `🔥 ${streak}-day streak` : 'Solve one to start a streak';
+  $('tr-daily-streak').textContent = !signedIn() ? '' : streak ? `🔥 racha de ${streak} ${streak === 1 ? 'día' : 'días'}` : 'Resuelve uno para iniciar una racha';
 
   const grid = $('tr-categories');
   grid.textContent = '';
@@ -281,12 +298,12 @@ function renderHome() {
       <span class="tr-category-count small"></span>
       <span class="tr-bar"><i></i></span>
       <span class="tr-category-actions">
-        <button type="button" class="secondary tr-browse">Browse</button>
-        <button type="button" class="tr-continue">Continue →</button>
+        <button type="button" class="secondary tr-browse">Explorar</button>
+        <button type="button" class="tr-continue">Continuar →</button>
       </span>`;
     card.querySelector('.tr-category-title').textContent = CATEGORY_TITLES[category];
     card.querySelector('.tr-category-blurb').textContent = CATEGORY_BLURB[category];
-    card.querySelector('.tr-category-count').textContent = `${doneCount} / ${totalIn} done`;
+    card.querySelector('.tr-category-count').textContent = `${doneCount} / ${totalIn} resueltos`;
     card.querySelector('.tr-bar i').style.width = totalIn ? `${(doneCount / totalIn) * 100}%` : '0';
     const browse = () => openCategory(category);
     card.querySelector('.tr-category-open').addEventListener('click', browse);
@@ -301,7 +318,7 @@ function renderHome() {
 function renderStandings() {
   const body = $('training-standings');
   if (!state.standings.length) {
-    body.innerHTML = '<tr><td colspan="3" class="empty">Nobody has trained yet. Be the first.</td></tr>';
+    body.innerHTML = '<tr><td colspan="3" class="empty">Nadie ha entrenado aún. Sé el primero.</td></tr>';
     return;
   }
   body.textContent = '';
@@ -360,7 +377,7 @@ function renderDaily() {
   const list = $('training-list');
   list.textContent = '';
   const done = state.daily.filter((p) => statusOf(p.id) !== 'todo').length;
-  $('training-progress').textContent = `${done} of ${state.daily.length} done`;
+  $('training-progress').textContent = `${done} de ${state.daily.length} resueltos`;
 
   for (const category of CATEGORIES) {
     const items = state.daily.filter((p) => p.category === category);
@@ -402,7 +419,7 @@ async function openCategory(category, { hideDone = false } = {}) {
   };
   show('category');
   $('tr-cat-title').textContent = CATEGORY_TITLES[category];
-  $('tr-filter-label').textContent = category === 'opening' ? 'Opening' : 'Theme';
+  $('tr-filter-label').textContent = category === 'opening' ? 'Apertura' : 'Tema';
   $('tr-cat-list').textContent = '';
   await renderCategory();
 }
@@ -417,7 +434,7 @@ async function renderCategory() {
   }
   const select = $('tr-filter');
   select.textContent = '';
-  const all = new Option(cat.category === 'opening' ? 'All openings' : 'All themes', '');
+  const all = new Option(cat.category === 'opening' ? 'Todas las aperturas' : 'Todos los temas', '');
   select.appendChild(all);
   for (const f of cat.filters) select.appendChild(new Option(`${filterLabel(cat.category, f.value)} (${f.n})`, f.value));
   select.value = cat.filter;
@@ -434,7 +451,7 @@ async function renderCategory() {
     });
   } catch (err) {
     console.warn('[training]', err);
-    showMessage('Could not load the puzzles. Try again in a moment.');
+    showMessage('No se pudieron cargar los ejercicios. Inténtalo de nuevo en un momento.');
     return;
   }
   if (cat.request !== request) return; // a newer page was asked for meanwhile
@@ -453,16 +470,16 @@ async function renderCategory() {
   if (!cat.rows.length) {
     const empty = document.createElement('p');
     empty.className = 'muted tr-empty';
-    empty.textContent = cat.hideDone ? 'You’ve done every puzzle here. 🎉' : 'No puzzles match this filter.';
+    empty.textContent = cat.hideDone ? 'Ya resolviste todos los ejercicios de aquí. 🎉' : 'Ningún ejercicio coincide con este filtro.';
     list.appendChild(empty);
   }
 
   const pages = Math.max(1, Math.ceil(cat.total / PAGE_SIZE));
   const pageNo = Math.floor(cat.offset / PAGE_SIZE) + 1;
-  $('tr-page').textContent = `Page ${pageNo} of ${pages}`;
+  $('tr-page').textContent = `Página ${pageNo} de ${pages}`;
   $('tr-prev').disabled = cat.offset === 0;
   $('tr-more').disabled = cat.offset + PAGE_SIZE >= cat.total;
-  $('tr-cat-count').textContent = `${Math.min(doneIn(cat.category), state.totals[cat.category] ?? 0)} / ${state.totals[cat.category] ?? 0} done`;
+  $('tr-cat-count').textContent = `${Math.min(doneIn(cat.category), state.totals[cat.category] ?? 0)} / ${state.totals[cat.category] ?? 0} resueltos`;
   $('tr-continue').disabled = cat.hideDone && !cat.rows.length;
 }
 
@@ -533,7 +550,7 @@ function setSolverMessage(text, tone = '') {
   el.className = `tr-solver-message ${tone}`;
 }
 
-const sideName = (color) => (color === 'w' ? 'White' : 'Black');
+const sideName = (color) => (color === 'w' ? 'blancas' : 'negras');
 const parseUci = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -559,8 +576,8 @@ function openPuzzle(puzzle) {
 
   const daily = state.context?.kind === 'daily';
   const index = daily ? state.daily.findIndex((p) => p.id === puzzle.id) : -1;
-  $('tr-back').textContent = daily ? '← Daily training' : `← ${CATEGORY_TITLES[puzzle.category]}`;
-  $('tr-solver-title').textContent = `${CATEGORY_TITLES[puzzle.category].replace(/s$/, '')} · ${puzzle.rating}`;
+  $('tr-back').textContent = daily ? '← Entrenamiento diario' : `← ${CATEGORY_TITLES[puzzle.category]}`;
+  $('tr-solver-title').textContent = `${CATEGORY_SINGULAR[puzzle.category]} · ${puzzle.rating}`;
   $('tr-solver-chips').textContent = chips(puzzle).join(' · ');
   $('tr-next').hidden = daily && index >= state.daily.length - 1;
   $('tr-next').disabled = false;
@@ -568,7 +585,7 @@ function openPuzzle(puzzle) {
   $('tr-solution').disabled = false;
   board.setOrientation(playerColor === 'w' ? 'white' : 'black');
   board.setPosition(puzzle.fen);
-  setSolverMessage('Watch the opponent’s move…');
+  setSolverMessage('Mira la jugada del oponente…');
 
   playOpponent();
 }
@@ -585,7 +602,7 @@ async function playOpponent() {
   await board.animateMove(from, to, s.chess.fen());
   if (state.current?.token !== token) return;
   s.locked = false;
-  setSolverMessage(`Your turn: find the best move for ${sideName(s.playerColor)}.`);
+  setSolverMessage(`Tu turno: encuentra la mejor jugada para las ${sideName(s.playerColor)}.`);
 }
 
 // Pawn reaching the last rank: ask which piece (resolves to 'q' | 'r' | 'b' | 'n', or null).
@@ -636,7 +653,7 @@ async function handleUserMove(from, to) {
     s.mistakes += 1;
     s.locked = true;
     board.setPosition(s.chess.fen(), { wrong: [from, to] });
-    setSolverMessage('Not the best move. Try again.', 'bad');
+    setSolverMessage('No es la mejor jugada. Inténtalo de nuevo.', 'bad');
     await wait(WRONG_MOVE_MS);
     if (state.current?.token !== token) return;
     s.chess.undo();
@@ -651,7 +668,7 @@ async function handleUserMove(from, to) {
     finish();
     return;
   }
-  setSolverMessage('Good move! Keep going…', 'good');
+  setSolverMessage('¡Buena jugada! Sigue así…', 'good');
   await playOpponent();
 }
 
@@ -666,7 +683,7 @@ $('tr-hint').addEventListener('click', () => {
   if (!s || s.locked || s.finished) return;
   s.mistakes += 1;
   board.setHint(parseUci(s.solution[s.ply]).from);
-  setSolverMessage('Hint: move the highlighted piece.');
+  setSolverMessage('Pista: mueve la pieza resaltada.');
 });
 
 $('tr-solution').addEventListener('click', async () => {
@@ -677,7 +694,7 @@ $('tr-solution').addEventListener('click', async () => {
   s.locked = true;
   $('tr-hint').disabled = true;
   $('tr-solution').disabled = true;
-  setSolverMessage('Solution:');
+  setSolverMessage('Solución:');
   while (s.ply < s.solution.length) {
     await wait(OPPONENT_DELAY);
     if (state.current?.token !== token) return;
@@ -698,9 +715,9 @@ async function finish() {
 
   const status = s.usedSolution ? 'solution' : s.mistakes > 0 ? 'failed' : 'solved';
   const text = {
-    solved: 'Solved! 🎉',
-    failed: `Solved, with ${s.mistakes} mistake${s.mistakes === 1 ? '' : 's'}.`,
-    solution: 'That was the solution. Try the next one.',
+    solved: '¡Resuelto! 🎉',
+    failed: `Resuelto, con ${s.mistakes} ${s.mistakes === 1 ? 'error' : 'errores'}.`,
+    solution: 'Esa era la solución. Prueba con el siguiente.',
   }[status];
   setSolverMessage(text, status === 'solution' ? '' : 'good');
 
@@ -742,7 +759,7 @@ $('tr-next').addEventListener('click', async () => {
     const next = await nextInCategory({ rating: s.puzzle.rating, id: s.puzzle.id });
     if (state.current !== s) return; // the player moved on meanwhile
     if (next) openPuzzle(next);
-    else { await back(); showMessage('That was the last puzzle in this list.'); }
+    else { await back(); showMessage('Ese era el último ejercicio de esta lista.'); }
   } catch (err) {
     console.warn('[training]', err);
     $('tr-next').disabled = false;

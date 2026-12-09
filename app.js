@@ -54,7 +54,82 @@ function showBanner(id, message) {
 }
 
 function playerName(id) {
-  return state.players.find((p) => p.id === id)?.display_name ?? 'Unknown';
+  return state.players.find((p) => p.id === id)?.display_name ?? 'Desconocido';
+}
+
+const COLOR_LABEL = { white: 'blancas', black: 'negras' };
+
+function plural(n, one, many) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+// Spanish text for the English messages that Postgres functions (supabase/migrations) and
+// Supabase Auth return. Anything not listed falls back to the original text.
+const ERROR_MESSAGES = {
+  // Auth
+  'Invalid login credentials': 'Correo o contraseña incorrectos.',
+  'Email not confirmed': 'Aún no confirmas tu correo. Abre el enlace que te enviamos.',
+  'User already registered': 'Ya existe una cuenta con ese correo.',
+  'Signup requires a valid password': 'Ingresa una contraseña válida.',
+  'New password should be different from the old password.': 'La nueva contraseña debe ser distinta de la anterior.',
+  'Auth session missing!': 'Tu sesión expiró. Inicia sesión de nuevo.',
+  'Email rate limit exceeded': 'Se enviaron demasiados correos. Intenta de nuevo más tarde.',
+  'Database error saving new user': 'No se pudo crear la cuenta. Usa un correo @ccs.cl.',
+  // Accounts and display name
+  'Only @ccs.cl email addresses can sign up': 'Solo los correos @ccs.cl pueden crear una cuenta.',
+  'You must be signed in': 'Debes iniciar sesión.',
+  'Name must be between 2 and 30 characters': 'El nombre debe tener entre 2 y 30 caracteres.',
+  'That name is already taken': 'Ese nombre ya está en uso.',
+  // Games
+  'You must be signed in to report a game': 'Debes iniciar sesión para informar una partida.',
+  'You cannot play against yourself': 'No puedes jugar contra ti mismo.',
+  'Your opponent has not signed up yet': 'Tu oponente aún no tiene cuenta.',
+  'Color must be white or black': 'El color debe ser blancas o negras.',
+  'The game date cannot be in the future': 'La fecha de la partida no puede ser futura.',
+  'Game not found': 'No se encontró la partida.',
+  'Only the opponent can confirm or reject this game': 'Solo el oponente puede confirmar o rechazar esta partida.',
+  'This game is no longer pending': 'Esta partida ya no está pendiente.',
+  'Only the reporter can cancel a pending game': 'Solo quien informó la partida puede cancelarla mientras está pendiente.',
+  // Challenges
+  'You must be signed in to challenge someone': 'Debes iniciar sesión para desafiar a alguien.',
+  'You cannot challenge yourself': 'No puedes desafiarte a ti mismo.',
+  'Color must be white, black or random': 'El color debe ser blancas, negras o al azar.',
+  'The game time must be in the future': 'La hora de la partida debe ser futura.',
+  'Challenge not found': 'No se encontró el desafío.',
+  'Only the challenged player can respond': 'Solo el jugador desafiado puede responder.',
+  'This challenge is no longer open': 'Este desafío ya no está abierto.',
+  'This challenge cannot be cancelled': 'Este desafío no se puede cancelar.',
+  'Only the players of this challenge can report its result': 'Solo los jugadores de este desafío pueden informar su resultado.',
+  'This challenge can no longer be reported': 'Ya no se puede informar el resultado de este desafío.',
+  // Admin
+  'You must be signed in to record a game': 'Debes iniciar sesión para registrar una partida.',
+  'Only admins can record games for other players': 'Solo los administradores pueden registrar partidas de otros jugadores.',
+  'Choose both players': 'Elige a ambos jugadores.',
+  'White and black must be different players': 'Las blancas y las negras deben ser jugadores distintos.',
+  'Player not found': 'No se encontró al jugador.',
+  'Result must be 1-0, 0-1 or 1/2-1/2': 'El resultado debe ser 1-0, 0-1 o 1/2-1/2.',
+  // Training
+  'You must be signed in to save your progress': 'Debes iniciar sesión para guardar tu progreso.',
+  'Unknown puzzle': 'Ejercicio desconocido.',
+};
+
+// Messages with variable parts (Auth validation and rate limits).
+const ERROR_PATTERNS = [
+  [/^Password should be at least (\d+) characters?/i, (m) => `La contraseña debe tener al menos ${m[1]} caracteres.`],
+  [/^For security purposes, you can only request this (?:after|once every) (\d+) seconds?/i,
+    (m) => `Por seguridad, espera ${m[1]} segundos antes de intentarlo de nuevo.`],
+  [/^Unable to validate email address/i, () => 'El correo no tiene un formato válido.'],
+  [/rate limit/i, () => 'Demasiados intentos. Espera un momento y vuelve a intentarlo.'],
+];
+
+function translateError(message) {
+  const text = String(message ?? '').trim();
+  if (ERROR_MESSAGES[text]) return ERROR_MESSAGES[text];
+  for (const [pattern, build] of ERROR_PATTERNS) {
+    const match = text.match(pattern);
+    if (match) return build(match);
+  }
+  return text;
 }
 
 // ───────────────────────────── Elo ─────────────────────────────
@@ -108,7 +183,7 @@ function formatDelta(delta) {
 
 function renderStandings(standings) {
   if (standings.length === 0) {
-    $('standings').innerHTML = '<tr><td colspan="8" class="empty">No games yet. Go play!</td></tr>';
+    $('standings').innerHTML = '<tr><td colspan="8" class="empty">Aún no hay partidas. ¡A jugar!</td></tr>';
     return;
   }
   const medals = ['🥇', '🥈', '🥉'];
@@ -132,7 +207,7 @@ function renderStandings(standings) {
 function renderGames(games) {
   const recent = games.slice(-RECENT_GAMES).reverse();
   if (recent.length === 0) {
-    $('games').innerHTML = '<li class="empty">Nothing here yet.</li>';
+    $('games').innerHTML = '<li class="empty">Aún no hay nada por aquí.</li>';
     return;
   }
   $('games').innerHTML = recent.map((g) => `<li>
@@ -145,11 +220,11 @@ function renderGames(games) {
 
 function renderSummary(standings, games) {
   if (games.length === 0) {
-    $('summary').textContent = 'No games recorded yet.';
+    $('summary').textContent = 'Aún no hay partidas registradas.';
     return;
   }
   const last = games[games.length - 1].played_on;
-  $('summary').textContent = `${games.length} games · ${standings.length} players · last game ${last}`;
+  $('summary').textContent = `${plural(games.length, 'partida', 'partidas')} · ${plural(standings.length, 'jugador', 'jugadores')} · última partida ${last}`;
 }
 
 // Describes a game from the signed-in player's point of view.
@@ -158,12 +233,12 @@ function describeForMe(match) {
   const opponent = playerName(iAmWhite ? match.black_id : match.white_id);
   const [whiteScore] = SCORES[match.result];
   const myScore = iAmWhite ? whiteScore : 1 - whiteScore;
-  const outcome = myScore === 1 ? 'you won' : myScore === 0 ? 'you lost' : 'draw';
+  const outcome = myScore === 1 ? 'ganaste' : myScore === 0 ? 'perdiste' : 'tablas';
   return { opponent, outcome, color: iAmWhite ? 'white' : 'black' };
 }
 
 function formatWhen(iso) {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString('es-CL', {
     weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
   });
 }
@@ -182,12 +257,12 @@ function pendingMatchItem(m) {
   const { opponent, outcome, color } = describeForMe(m);
   const reportedByMe = m.reported_by === state.me.id;
   const text = reportedByMe
-    ? `You reported vs <b>${escapeHtml(opponent)}</b> (you played ${color}): ${outcome}. Waiting for them to confirm.`
-    : `<b>${escapeHtml(opponent)}</b> reported a game vs you (you played ${color}): ${outcome}.`;
+    ? `Informaste una partida contra <b>${escapeHtml(opponent)}</b> (jugaste con ${COLOR_LABEL[color]}): ${outcome}. Falta que confirme.`
+    : `<b>${escapeHtml(opponent)}</b> informó una partida contra ti (jugaste con ${COLOR_LABEL[color]}): ${outcome}.`;
   const actions = reportedByMe
-    ? `<button data-action="cancel" data-id="${m.id}" class="secondary">Cancel</button>`
-    : `<button data-action="confirm" data-id="${m.id}">Confirm</button>
-       <button data-action="reject" data-id="${m.id}" class="secondary">Reject</button>`;
+    ? `<button data-action="cancel" data-id="${m.id}" class="secondary">Cancelar</button>`
+    : `<button data-action="confirm" data-id="${m.id}">Confirmar</button>
+       <button data-action="reject" data-id="${m.id}" class="secondary">Rechazar</button>`;
   return `<li class="pending-item">
     <span><span class="date">${escapeHtml(m.played_on)}</span> ${text}</span>
     <span class="actions">${actions}</span>
@@ -198,12 +273,12 @@ function pendingChallengeItem(c) {
   const { opponent, color, when } = describeChallengeForMe(c);
   const sentByMe = c.challenger_id === state.me.id;
   const text = sentByMe
-    ? `You challenged <b>${escapeHtml(opponent)}</b> (you play ${color}). Waiting for them to accept.`
-    : `<b>${escapeHtml(opponent)}</b> challenged you (you play ${color}).`;
+    ? `Desafiaste a <b>${escapeHtml(opponent)}</b> (juegas con ${COLOR_LABEL[color]}). Falta que acepte.`
+    : `<b>${escapeHtml(opponent)}</b> te desafió (juegas con ${COLOR_LABEL[color]}).`;
   const actions = sentByMe
-    ? `<button data-action="cancel-challenge" data-id="${c.id}" class="secondary">Cancel</button>`
-    : `<button data-action="accept-challenge" data-id="${c.id}">Accept</button>
-       <button data-action="decline-challenge" data-id="${c.id}" class="secondary">Decline</button>`;
+    ? `<button data-action="cancel-challenge" data-id="${c.id}" class="secondary">Cancelar</button>`
+    : `<button data-action="accept-challenge" data-id="${c.id}">Aceptar</button>
+       <button data-action="decline-challenge" data-id="${c.id}" class="secondary">Rechazar</button>`;
   return `<li class="pending-item">
     <span><span class="date">${escapeHtml(when)}</span> ${text}</span>
     <span class="actions">${actions}</span>
@@ -221,15 +296,15 @@ function renderUpcoming(challenges) {
   $('upcoming').innerHTML = challenges.map((c) => {
     const { opponent, color, when } = describeChallengeForMe(c);
     return `<li class="pending-item" data-challenge="${c.id}" data-color="${color}">
-      <span><span class="date">${escapeHtml(when)}</span> vs <b>${escapeHtml(opponent)}</b> (you play ${color})</span>
+      <span><span class="date">${escapeHtml(when)}</span> vs <b>${escapeHtml(opponent)}</b> (juegas con ${COLOR_LABEL[color]})</span>
       <span class="actions">
-        <select class="outcome" aria-label="Result">
-          <option value="win">I won</option>
-          <option value="loss">I lost</option>
-          <option value="draw">Draw</option>
+        <select class="outcome" aria-label="Resultado">
+          <option value="win">Gané</option>
+          <option value="loss">Perdí</option>
+          <option value="draw">Tablas</option>
         </select>
-        <button data-action="report-challenge" data-id="${c.id}">Report result</button>
-        <button data-action="cancel-challenge" data-id="${c.id}" class="secondary">Cancel</button>
+        <button data-action="report-challenge" data-id="${c.id}">Informar resultado</button>
+        <button data-action="cancel-challenge" data-id="${c.id}" class="secondary">Cancelar</button>
       </span>
     </li>`;
   }).join('');
@@ -241,8 +316,8 @@ function renderOpponents() {
     .sort((a, b) => a.display_name.localeCompare(b.display_name))
     .map((p) => `<option value="${p.id}">${escapeHtml(p.display_name)}</option>`);
   const html = options.length
-    ? '<option value="" disabled selected>Choose…</option>' + options.join('')
-    : '<option value="" disabled selected>No opponents yet</option>';
+    ? '<option value="" disabled selected>Elige…</option>' + options.join('')
+    : '<option value="" disabled selected>Aún no hay oponentes</option>';
   $('report-opponent').innerHTML = html;
   $('challenge-opponent').innerHTML = html;
 
@@ -253,7 +328,7 @@ function renderOpponents() {
     .join('');
   for (const id of ['admin-white', 'admin-black']) {
     const selected = $(id).value;
-    $(id).innerHTML = '<option value="" disabled selected>Choose…</option>' + everyone;
+    $(id).innerHTML = '<option value="" disabled selected>Elige…</option>' + everyone;
     if (selected && state.players.some((p) => p.id === selected)) $(id).value = selected;
   }
 }
@@ -285,13 +360,13 @@ function renderAuth() {
   $('set-password-section').hidden = !settingPassword;
   if (settingPassword) {
     const isInvite = state.passwordSetup === 'invite';
-    $('set-password-title').textContent = isInvite ? 'Welcome! Choose your name and password' : 'Choose a new password';
+    $('set-password-title').textContent = isInvite ? '¡Te damos la bienvenida! Elige tu nombre y contraseña' : 'Elige una nueva contraseña';
     $('set-name-label').hidden = !isInvite;
     $('set-name').required = isInvite;
     if (isInvite && !$('set-name').value) $('set-name').value = state.me?.display_name ?? '';
   }
 
-  $('user-label').textContent = signedIn ? name : 'Sign in';
+  $('user-label').textContent = signedIn ? name : 'Iniciar sesión';
   $('user-avatar').classList.toggle('signed-in', signedIn);
   if (signedIn) $('user-avatar').textContent = initials(name);
   else $('user-avatar').innerHTML = USER_ICON;
@@ -400,7 +475,7 @@ async function refresh() {
     renderOpponents();
     await Promise.all([loadLeaderboard(), loadMyActivity()]);
   } catch (err) {
-    showBanner('error', `Could not load data: ${err.message}`);
+    showBanner('error', `No se pudieron cargar los datos: ${translateError(err.message)}`);
   }
 }
 
@@ -411,7 +486,7 @@ $('sign-in-form').addEventListener('submit', async (event) => {
   const email = $('sign-in-email').value.trim().toLowerCase();
 
   if (!email.endsWith(ALLOWED_DOMAIN)) {
-    showBanner('error', `Only ${ALLOWED_DOMAIN} emails can sign in.`);
+    showBanner('error', `Solo los correos ${ALLOWED_DOMAIN} pueden iniciar sesión.`);
     return;
   }
 
@@ -425,8 +500,8 @@ $('sign-in-form').addEventListener('submit', async (event) => {
 
   if (error) {
     showBanner('error', error.message === 'Invalid login credentials'
-      ? 'Wrong email or password.'
-      : `Could not sign in: ${error.message}`);
+      ? translateError(error.message)
+      : `No se pudo iniciar sesión: ${translateError(error.message)}`);
     return;
   }
   showBanner('error', '');
@@ -443,11 +518,11 @@ $('change-name-form').addEventListener('submit', async (event) => {
   button.disabled = false;
 
   if (error) {
-    showBanner('error', error.message);
+    showBanner('error', translateError(error.message));
     return;
   }
   showBanner('error', '');
-  showBanner('notice', 'Name updated.');
+  showBanner('notice', 'Nombre actualizado.');
   setPanelOpen(false);
   await refresh();
 });
@@ -456,7 +531,7 @@ $('change-password-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const password = $('change-password').value;
   if (password !== $('change-password-repeat').value) {
-    showBanner('error', 'Passwords do not match.');
+    showBanner('error', 'Las contraseñas no coinciden.');
     return;
   }
 
@@ -466,12 +541,12 @@ $('change-password-form').addEventListener('submit', async (event) => {
   button.disabled = false;
 
   if (error) {
-    showBanner('error', `Could not change the password: ${error.message}`);
+    showBanner('error', `No se pudo cambiar la contraseña: ${translateError(error.message)}`);
     return;
   }
   event.target.reset();
   showBanner('error', '');
-  showBanner('notice', 'Password changed.');
+  showBanner('notice', 'Contraseña cambiada.');
   setPanelOpen(false);
 });
 
@@ -485,11 +560,11 @@ $('sign-up-form').addEventListener('submit', async (event) => {
   const password = $('sign-up-password').value;
 
   if (!email.endsWith(ALLOWED_DOMAIN)) {
-    showBanner('error', `Only ${ALLOWED_DOMAIN} emails can create an account.`);
+    showBanner('error', `Solo los correos ${ALLOWED_DOMAIN} pueden crear una cuenta.`);
     return;
   }
   if (password !== $('sign-up-password-repeat').value) {
-    showBanner('error', 'Passwords do not match.');
+    showBanner('error', 'Las contraseñas no coinciden.');
     return;
   }
 
@@ -506,7 +581,7 @@ $('sign-up-form').addEventListener('submit', async (event) => {
   button.disabled = false;
 
   if (error) {
-    showBanner('error', `Could not create the account: ${error.message}`);
+    showBanner('error', `No se pudo crear la cuenta: ${translateError(error.message)}`);
     return;
   }
   showBanner('error', '');
@@ -514,7 +589,7 @@ $('sign-up-form').addEventListener('submit', async (event) => {
   setPanelOpen(false);
   // With "Confirm email" on, Supabase returns no session until the link is clicked.
   if (!data.session) {
-    showBanner('notice', `Almost there: open the confirmation link we sent to ${email}, then sign in.`);
+    showBanner('notice', `Ya casi: abre el enlace de confirmación que enviamos a ${email} y luego inicia sesión.`);
   }
   state.authMode = 'sign-in';
 });
@@ -522,7 +597,7 @@ $('sign-up-form').addEventListener('submit', async (event) => {
 $('forgot-password').addEventListener('click', async () => {
   const email = $('sign-in-email').value.trim().toLowerCase();
   if (!email.endsWith(ALLOWED_DOMAIN)) {
-    showBanner('error', `Type your ${ALLOWED_DOMAIN} email first, then click "Forgot your password?".`);
+    showBanner('error', `Escribe primero tu correo ${ALLOWED_DOMAIN} y luego haz clic en "¿Olvidaste tu contraseña?".`);
     $('sign-in-email').focus();
     return;
   }
@@ -531,11 +606,11 @@ $('forgot-password').addEventListener('click', async () => {
     redirectTo: window.location.origin,
   });
   if (error) {
-    showBanner('error', `Could not send the reset email: ${error.message}`);
+    showBanner('error', `No se pudo enviar el correo de recuperación: ${translateError(error.message)}`);
     return;
   }
   showBanner('error', '');
-  showBanner('notice', `If ${email} has an account, a password reset link is on its way.`);
+  showBanner('notice', `Si ${email} tiene una cuenta, te llegará un enlace para restablecer la contraseña.`);
   setPanelOpen(false);
 });
 
@@ -543,7 +618,7 @@ $('set-password-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const password = $('set-password').value;
   if (password !== $('set-password-repeat').value) {
-    showBanner('error', 'Passwords do not match.');
+    showBanner('error', 'Las contraseñas no coinciden.');
     return;
   }
 
@@ -560,7 +635,7 @@ $('set-password-form').addEventListener('submit', async (event) => {
       if (nameError) throw nameError;
     }
   } catch (err) {
-    showBanner('error', err.message);
+    showBanner('error', translateError(err.message));
     return;
   } finally {
     button.disabled = false;
@@ -569,7 +644,7 @@ $('set-password-form').addEventListener('submit', async (event) => {
   state.passwordSetup = null;
   event.target.reset();
   showBanner('error', '');
-  showBanner('notice', 'All set. Next time, sign in with your email and password.');
+  showBanner('notice', 'Todo listo. La próxima vez, inicia sesión con tu correo y contraseña.');
   await refresh();
 });
 
@@ -611,10 +686,10 @@ $('report-form').addEventListener('submit', async (event) => {
   button.disabled = false;
 
   if (error) {
-    showBanner('error', error.message);
+    showBanner('error', translateError(error.message));
     return;
   }
-  showBanner('notice', 'Game reported. It counts once your opponent confirms (or after 48 hours).');
+  showBanner('notice', 'Partida informada. Cuenta cuando tu oponente confirme (o pasadas 48 horas).');
   event.target.reset();
   $('report-date').value = today();
   await refresh();
@@ -625,7 +700,7 @@ $('admin-record-form').addEventListener('submit', async (event) => {
   const white = $('admin-white').value;
   const black = $('admin-black').value;
   if (white === black) {
-    showBanner('error', 'White and black must be different players.');
+    showBanner('error', 'Las blancas y las negras deben ser jugadores distintos.');
     return;
   }
 
@@ -640,11 +715,11 @@ $('admin-record-form').addEventListener('submit', async (event) => {
   button.disabled = false;
 
   if (error) {
-    showBanner('error', error.message);
+    showBanner('error', translateError(error.message));
     return;
   }
   showBanner('error', '');
-  showBanner('notice', `Game recorded: ${playerName(white)} vs ${playerName(black)}.`);
+  showBanner('notice', `Partida registrada: ${playerName(white)} vs ${playerName(black)}.`);
   event.target.reset();
   $('admin-white').value = '';
   $('admin-black').value = '';
@@ -674,7 +749,7 @@ $('challenge-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const scheduledAt = new Date($('challenge-time').value);
   if (scheduledAt <= new Date()) {
-    showBanner('error', 'Pick a time in the future.');
+    showBanner('error', 'Elige una hora futura.');
     return;
   }
 
@@ -688,10 +763,10 @@ $('challenge-form').addEventListener('submit', async (event) => {
   button.disabled = false;
 
   if (error) {
-    showBanner('error', error.message);
+    showBanner('error', translateError(error.message));
     return;
   }
-  showBanner('notice', 'Challenge sent. It shows up under "Upcoming games" once they accept.');
+  showBanner('notice', 'Desafío enviado. Aparecerá en "Próximas partidas" cuando lo acepten.');
   event.target.reset();
   resetChallengeTime();
   await refresh();
@@ -699,23 +774,23 @@ $('challenge-form').addEventListener('submit', async (event) => {
 
 // One handler for every action button in "Waiting on you" and "Upcoming games".
 const ACTIONS = {
-  confirm: { notice: 'Game confirmed.', run: (id) => supabase.rpc('respond_match', { p_match_id: id, p_accept: true }) },
-  reject: { notice: 'Game rejected.', run: (id) => supabase.rpc('respond_match', { p_match_id: id, p_accept: false }) },
-  cancel: { notice: 'Game cancelled.', run: (id) => supabase.rpc('cancel_match', { p_match_id: id }) },
+  confirm: { notice: 'Partida confirmada.', run: (id) => supabase.rpc('respond_match', { p_match_id: id, p_accept: true }) },
+  reject: { notice: 'Partida rechazada.', run: (id) => supabase.rpc('respond_match', { p_match_id: id, p_accept: false }) },
+  cancel: { notice: 'Partida cancelada.', run: (id) => supabase.rpc('cancel_match', { p_match_id: id }) },
   'accept-challenge': {
-    notice: 'Challenge accepted. See you at the board!',
+    notice: 'Desafío aceptado. ¡Nos vemos en el tablero!',
     run: (id) => supabase.rpc('respond_challenge', { p_challenge_id: id, p_accept: true }),
   },
   'decline-challenge': {
-    notice: 'Challenge declined.',
+    notice: 'Desafío rechazado.',
     run: (id) => supabase.rpc('respond_challenge', { p_challenge_id: id, p_accept: false }),
   },
   'cancel-challenge': {
-    notice: 'Challenge cancelled.',
+    notice: 'Desafío cancelado.',
     run: (id) => supabase.rpc('cancel_challenge', { p_challenge_id: id }),
   },
   'report-challenge': {
-    notice: 'Result reported. It counts once your opponent confirms (or after 48 hours).',
+    notice: 'Resultado informado. Cuenta cuando tu oponente confirme (o pasadas 48 horas).',
     run: (id, button) => {
       const item = button.closest('[data-challenge]');
       const outcome = item.querySelector('.outcome').value;
@@ -736,7 +811,7 @@ async function handleActionClick(event) {
   const { error } = await action.run(Number(button.dataset.id), button);
   if (error) {
     button.disabled = false;
-    showBanner('error', error.message);
+    showBanner('error', translateError(error.message));
     return;
   }
   showBanner('notice', action.notice);

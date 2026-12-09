@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Office Chess Leaderboard</title>
+  <title>Ranking de Ajedrez de la Oficina</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♟</text></svg>">
   <!-- Background look: "fancy" (fx/, 3D) or "performance" (bg.js). Set before styles load to avoid a flash. -->
   <script>
@@ -41,59 +41,59 @@
   <main data-view="leaderboard">
     <header class="top">
       <div>
-        <h1>♟ Office Chess Leaderboard</h1>
-        <p id="summary" class="muted">Loading…</p>
+        <h1>♟ Ranking de Ajedrez de la Oficina</h1>
+        <p id="summary" class="muted">Cargando…</p>
       </div>
       <div class="header-actions">
       <button type="button" id="look-toggle" class="look-toggle">
-        <span class="look-fancy" title="Switch to performance mode">✨ Fancy</span>
-        <span class="look-performance" title="Switch to fancy mode">⚡ Performance</span>
+        <span class="look-fancy" title="Cambiar al modo de rendimiento">✨ Fancy</span>
+        <span class="look-performance" title="Cambiar al modo Fancy">⚡ Rendimiento</span>
       </button>
       <div class="user-menu">
         <button id="user-button" class="user-button" aria-haspopup="true" aria-expanded="false">
           <span id="user-avatar" class="avatar" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
           </span>
-          <span id="user-label">Sign in</span>
+          <span id="user-label">Iniciar sesión</span>
         </button>
 
         <div id="user-panel" class="user-panel card" hidden>
           <!-- Signed out -->
           <form id="sign-in-form" class="panel-form" hidden>
-            <p class="panel-title">Sign in</p>
+            <p class="panel-title">Iniciar sesión</p>
             <label>
-              Work email
-              <input id="sign-in-email" type="email" placeholder="you@ccs.cl" required autocomplete="email">
+              Correo de trabajo
+              <input id="sign-in-email" type="email" placeholder="tu@ccs.cl" required autocomplete="email">
             </label>
             <label>
-              Password
+              Contraseña
               <input id="sign-in-password" type="password" required autocomplete="current-password">
             </label>
-            <button type="submit">Sign in</button>
-            <button type="button" id="forgot-password" class="link small">Forgot your password?</button>
-            <p class="muted small">New here? <button type="button" class="link small" data-auth-mode="sign-up">Create an account</button></p>
+            <button type="submit">Iniciar sesión</button>
+            <button type="button" id="forgot-password" class="link small">¿Olvidaste tu contraseña?</button>
+            <p class="muted small">¿Eres nuevo? <button type="button" class="link small" data-auth-mode="sign-up">Crea una cuenta</button></p>
           </form>
 
           <form id="sign-up-form" class="panel-form" hidden>
-            <p class="panel-title">Create account</p>
+            <p class="panel-title">Crear cuenta</p>
             <label>
-              Work email
-              <input id="sign-up-email" type="email" placeholder="you@ccs.cl" required autocomplete="email">
+              Correo de trabajo
+              <input id="sign-up-email" type="email" placeholder="tu@ccs.cl" required autocomplete="email">
             </label>
             <label>
-              Display name
-              <input id="sign-up-name" type="text" placeholder="e.g. Estefan" minlength="2" maxlength="30" required autocomplete="nickname">
+              Nombre visible
+              <input id="sign-up-name" type="text" placeholder="p. ej. Estefan" minlength="2" maxlength="30" required autocomplete="nickname">
             </label>
             <label>
-              Password
+              Contraseña
               <input id="sign-up-password" type="password" minlength="8" required autocomplete="new-password">
             </label>
             <label>
-              Repeat password
+              Repite la contraseña
               <input id="sign-up-password-repeat" type="password" minlength="8" required autocomplete="new-password">
             </label>
-            <button type="submit">Create account</button>
-            <p class="muted small">Already have one? <button type="button" class="link small" data-auth-mode="sign-in">Sign in</button></p>
+            <button type="submit">Crear cuenta</button>
+            <p class="muted small">¿Ya tienes una? <button type="button" class="link small" data-auth-mode="sign-in">Inicia sesión</button></p>
           </form>
 
           <!-- Signed in -->
@@ -103,35 +103,35 @@
 
             <form id="change-name-form" class="panel-form panel-divider">
               <label>
-                Display name
+                Nombre visible
                 <input id="change-name" type="text" minlength="2" maxlength="30" required autocomplete="nickname">
               </label>
-              <button type="submit" class="secondary">Save name</button>
+              <button type="submit" class="secondary">Guardar nombre</button>
             </form>
 
             <form id="change-password-form" class="panel-form panel-divider">
               <label>
-                New password
+                Nueva contraseña
                 <input id="change-password" type="password" minlength="8" required autocomplete="new-password">
               </label>
               <label>
-                Repeat password
+                Repite la contraseña
                 <input id="change-password-repeat" type="password" minlength="8" required autocomplete="new-password">
               </label>
-              <button type="submit" class="secondary">Change password</button>
+              <button type="submit" class="secondary">Cambiar contraseña</button>
             </form>
 
-            <button id="sign-out" class="link">Sign out</button>
+            <button id="sign-out" class="link">Cerrar sesión</button>
           </div>
         </div>
       </div>
       </div>
     </header>
 
-    <nav class="view-tabs" role="tablist" aria-label="Sections">
-      <button type="button" role="tab" data-view-tab="leaderboard" aria-selected="true">Leaderboard</button>
-      <button type="button" role="tab" data-view-tab="play" aria-selected="false">Play <span id="inbox-badge" class="tab-badge" hidden></span></button>
-      <button type="button" role="tab" data-view-tab="training" aria-selected="false">Training</button>
+    <nav class="view-tabs" role="tablist" aria-label="Secciones">
+      <button type="button" role="tab" data-view-tab="leaderboard" aria-selected="true">Ranking</button>
+      <button type="button" role="tab" data-view-tab="play" aria-selected="false">Jugar <span id="inbox-badge" class="tab-badge" hidden></span></button>
+      <button type="button" role="tab" data-view-tab="training" aria-selected="false">Entrenamiento</button>
     </nav>
 
     <p id="error" class="banner error" hidden></p>
@@ -140,14 +140,14 @@
     <!-- Daily training (training/). Filled by training/training.js; see docs/training.md. -->
     <section id="training-section" data-in="training">
       <p id="training-message" class="banner warning" hidden></p>
-      <p id="training-signed-out" class="muted small" hidden>You can solve puzzles signed out, but your progress is only kept in this browser.</p>
+      <p id="training-signed-out" class="muted small" hidden>Puedes resolver ejercicios sin iniciar sesión, pero tu progreso solo se guarda en este navegador.</p>
 
       <!-- Home: daily training on top, the full catalog below -->
       <div id="training-home" data-tr-view="home">
         <button type="button" id="tr-daily-card" class="tr-daily card">
           <span class="tr-daily-text">
-            <span class="tr-daily-title">Daily training</span>
-            <span class="muted small">3 tactics · 2 openings · 2 endgames, the same for everyone</span>
+            <span class="tr-daily-title">Entrenamiento diario</span>
+            <span class="muted small">3 tácticas · 2 aperturas · 2 finales, los mismos para todos</span>
           </span>
           <span class="tr-daily-stats">
             <span id="tr-daily-progress" class="tr-daily-progress"></span>
@@ -155,59 +155,59 @@
           </span>
         </button>
 
-        <h2>Practice</h2>
+        <h2>Práctica</h2>
         <div id="tr-categories" class="tr-categories"></div>
 
-        <h2>Training streaks</h2>
+        <h2>Rachas de entrenamiento</h2>
         <div class="table-wrap card">
           <table>
             <thead>
-              <tr><th class="left">Player</th><th>Streak</th><th>Solved today</th></tr>
+              <tr><th class="left">Jugador</th><th>Racha</th><th>Resueltos hoy</th></tr>
             </thead>
             <tbody id="training-standings"></tbody>
           </table>
         </div>
-        <p class="muted small tr-credit">Puzzles from the Lichess puzzle database (CC0). A streak counts days with at least one puzzle solved, daily or practice.</p>
+        <p class="muted small tr-credit">Ejercicios de la base de datos de puzzles de Lichess (CC0). La racha cuenta los días con al menos un ejercicio resuelto, diario o de práctica.</p>
       </div>
 
       <!-- Today's set -->
       <div id="training-daily" data-tr-view="daily" hidden>
         <div class="tr-view-top">
-          <button type="button" class="link" data-tr-home>← Training</button>
+          <button type="button" class="link" data-tr-home>← Entrenamiento</button>
           <span id="training-progress" class="muted small"></span>
         </div>
-        <h2>Daily training</h2>
+        <h2>Entrenamiento diario</h2>
         <div id="training-list"></div>
       </div>
 
       <!-- One category of the catalog -->
       <div id="training-category" data-tr-view="category" hidden>
         <div class="tr-view-top">
-          <button type="button" class="link" data-tr-home>← Training</button>
+          <button type="button" class="link" data-tr-home>← Entrenamiento</button>
           <span id="tr-cat-count" class="muted small"></span>
         </div>
         <h2 id="tr-cat-title"></h2>
         <div class="tr-filters">
           <label class="tr-filter">
-            <span id="tr-filter-label" class="small">Theme</span>
+            <span id="tr-filter-label" class="small">Tema</span>
             <select id="tr-filter"></select>
           </label>
           <label class="tr-toggle small">
-            <input type="checkbox" id="tr-hide-done"> Hide done
+            <input type="checkbox" id="tr-hide-done"> Ocultar resueltos
           </label>
-          <button type="button" id="tr-continue">Continue →</button>
+          <button type="button" id="tr-continue">Continuar →</button>
         </div>
         <div id="tr-cat-list" class="tr-cards"></div>
         <div class="tr-pager">
-          <button type="button" id="tr-prev" class="secondary">← Previous</button>
+          <button type="button" id="tr-prev" class="secondary">← Anterior</button>
           <span id="tr-page" class="muted small"></span>
-          <button type="button" id="tr-more" class="secondary">Next →</button>
+          <button type="button" id="tr-more" class="secondary">Siguiente →</button>
         </div>
       </div>
 
       <div id="training-solver" data-tr-view="solver" hidden>
         <div class="tr-solver-top">
-          <button type="button" id="tr-back" class="link">← Back</button>
+          <button type="button" id="tr-back" class="link">← Volver</button>
           <div>
             <p id="tr-solver-title" class="tr-solver-title"></p>
             <p id="tr-solver-chips" class="muted small"></p>
@@ -216,154 +216,154 @@
         <div class="tr-board-wrap">
           <div id="training-board"></div>
           <div id="tr-promotion" class="tr-promotion card" hidden>
-            <p class="small">Promote to</p>
+            <p class="small">Coronar a</p>
             <button type="button" data-piece="q">♛︎</button>
             <button type="button" data-piece="r">♜︎</button>
             <button type="button" data-piece="b">♝︎</button>
             <button type="button" data-piece="n">♞︎</button>
-            <button type="button" class="link small">Cancel</button>
+            <button type="button" class="link small">Cancelar</button>
           </div>
         </div>
         <p id="tr-solver-message" class="tr-solver-message" aria-live="polite"></p>
         <div class="tr-actions">
-          <button type="button" id="tr-hint" class="secondary">Hint</button>
-          <button type="button" id="tr-solution" class="secondary">Show solution</button>
-          <button type="button" id="tr-next">Next puzzle →</button>
+          <button type="button" id="tr-hint" class="secondary">Pista</button>
+          <button type="button" id="tr-solution" class="secondary">Ver solución</button>
+          <button type="button" id="tr-next">Siguiente ejercicio →</button>
         </div>
       </div>
     </section>
 
     <!-- Shown after following an invite or password-reset link -->
     <section id="set-password-section" hidden>
-      <h2 id="set-password-title">Set your password</h2>
+      <h2 id="set-password-title">Define tu contraseña</h2>
       <form id="set-password-form" class="card form">
         <label id="set-name-label">
-          Display name
-          <input id="set-name" type="text" placeholder="e.g. Estefan" minlength="2" maxlength="30" autocomplete="nickname">
+          Nombre visible
+          <input id="set-name" type="text" placeholder="p. ej. Estefan" minlength="2" maxlength="30" autocomplete="nickname">
         </label>
         <label>
-          New password
+          Nueva contraseña
           <input id="set-password" type="password" minlength="8" required autocomplete="new-password">
         </label>
         <label>
-          Repeat password
+          Repite la contraseña
           <input id="set-password-repeat" type="password" minlength="8" required autocomplete="new-password">
         </label>
-        <button type="submit">Save</button>
+        <button type="submit">Guardar</button>
       </form>
     </section>
 
     <!-- Signed in -->
     <!-- Play: shown when nothing is waiting (views.js) -->
     <section id="inbox-empty" data-in="play" hidden>
-      <h2>Waiting on you</h2>
+      <h2>Esperando tu respuesta</h2>
       <p class="card empty" id="inbox-empty-text"></p>
     </section>
 
     <section id="pending-section" data-in="play" hidden>
-      <h2>Waiting on you</h2>
+      <h2>Esperando tu respuesta</h2>
       <ul id="pending" class="list"></ul>
     </section>
 
     <section id="upcoming-section" data-in="play" hidden>
-      <h2>Upcoming games</h2>
+      <h2>Próximas partidas</h2>
       <ul id="upcoming" class="list"></ul>
     </section>
 
     <section id="challenge-section" data-in="play" hidden>
-      <h2>Challenge someone</h2>
+      <h2>Desafiar a alguien</h2>
       <form id="challenge-form" class="card form">
         <label>
-          Opponent
+          Oponente
           <select id="challenge-opponent" required></select>
         </label>
         <label>
-          I play
+          Juego con
           <select id="challenge-color">
-            <option value="random">Random</option>
-            <option value="white">White ♔</option>
-            <option value="black">Black ♚</option>
+            <option value="random">Al azar</option>
+            <option value="white">Blancas ♔</option>
+            <option value="black">Negras ♚</option>
           </select>
         </label>
         <label class="wide">
-          When
+          Cuándo
           <input id="challenge-time" type="datetime-local" required>
         </label>
-        <button type="submit">Send challenge</button>
-        <p class="muted small">They have 24 hours (or until the game time) to accept.</p>
+        <button type="submit">Enviar desafío</button>
+        <p class="muted small">Tienen 24 horas (o hasta la hora de la partida) para aceptar.</p>
       </form>
     </section>
 
     <section id="report-section" data-in="play" hidden>
-      <h2>Report a game</h2>
+      <h2>Informar una partida</h2>
       <form id="report-form" class="card form">
         <label>
-          Opponent
+          Oponente
           <select id="report-opponent" required></select>
         </label>
         <label>
-          I played
+          Jugué con
           <select id="report-color">
-            <option value="white">White ♔</option>
-            <option value="black">Black ♚</option>
+            <option value="white">Blancas ♔</option>
+            <option value="black">Negras ♚</option>
           </select>
         </label>
         <label>
-          Result
+          Resultado
           <select id="report-outcome">
-            <option value="win">I won</option>
-            <option value="loss">I lost</option>
-            <option value="draw">Draw</option>
+            <option value="win">Gané</option>
+            <option value="loss">Perdí</option>
+            <option value="draw">Tablas</option>
           </select>
         </label>
         <label>
-          Date
+          Fecha
           <input id="report-date" type="date" required>
         </label>
-        <button type="submit">Report game</button>
-        <p class="muted small">Your opponent has 48 hours to confirm. After that it counts automatically.</p>
+        <button type="submit">Informar partida</button>
+        <p class="muted small">Tu oponente tiene 48 horas para confirmar. Después, cuenta automáticamente.</p>
       </form>
     </section>
 
     <!-- Admins only (players.is_admin) -->
     <section id="admin-record-section" data-in="play" hidden>
-      <h2 class="with-chip">Record a game <span class="chip-admin">Admin</span></h2>
+      <h2 class="with-chip">Registrar una partida <span class="chip-admin">Admin</span></h2>
       <form id="admin-record-form" class="card form">
         <label>
-          White
+          Blancas
           <select id="admin-white" required></select>
         </label>
         <label>
-          Black
+          Negras
           <select id="admin-black" required></select>
         </label>
         <label>
-          Result
+          Resultado
           <select id="admin-result">
-            <option value="1-0">White won</option>
-            <option value="0-1">Black won</option>
-            <option value="1/2-1/2">Draw</option>
+            <option value="1-0">Ganaron las blancas</option>
+            <option value="0-1">Ganaron las negras</option>
+            <option value="1/2-1/2">Tablas</option>
           </select>
         </label>
         <label>
-          Date
+          Fecha
           <input id="admin-date" type="date" required>
         </label>
-        <button type="submit">Record game</button>
-        <p class="muted small">Recorded games count right away, no confirmation needed.</p>
+        <button type="submit">Registrar partida</button>
+        <p class="muted small">Las partidas registradas cuentan de inmediato, sin necesidad de confirmación.</p>
       </form>
     </section>
 
     <section data-in="leaderboard">
       <div class="section-head info" id="elo-info">
-        <h2>Standings</h2>
-        <button type="button" class="info-btn" aria-describedby="elo-tip" aria-label="How ratings work">i</button>
+        <h2>Clasificación</h2>
+        <button type="button" class="info-btn" aria-describedby="elo-tip" aria-label="Cómo funcionan los puntajes">i</button>
         <div role="tooltip" id="elo-tip" class="info-tip">
-          <p class="info-tip-title">How ratings work</p>
+          <p class="info-tip-title">Cómo funcionan los puntajes</p>
           <ul>
-            <li>Elo rating &mdash; everyone starts at 1200</li>
-            <li>K-factor 32: each game moves ratings up to &plusmn;32</li>
-            <li>Only confirmed games count</li>
+            <li>Puntaje Elo &mdash; todos parten con 1200</li>
+            <li>Factor K 32: cada partida mueve el puntaje hasta &plusmn;32</li>
+            <li>Solo cuentan las partidas confirmadas</li>
           </ul>
         </div>
       </div>
@@ -372,13 +372,13 @@
           <thead>
             <tr>
               <th>#</th>
-              <th class="left">Player</th>
-              <th>Rating</th>
-              <th>Games</th>
-              <th>W</th>
-              <th>D</th>
-              <th>L</th>
-              <th>Win %</th>
+              <th class="left">Jugador</th>
+              <th>Puntaje</th>
+              <th>Partidas</th>
+              <th>G</th>
+              <th>T</th>
+              <th>P</th>
+              <th>% vic.</th>
             </tr>
           </thead>
           <tbody id="standings"></tbody>
@@ -387,7 +387,7 @@
     </section>
 
     <section data-in="leaderboard">
-      <h2>Recent games</h2>
+      <h2>Partidas recientes</h2>
       <ul id="games" class="list games"></ul>
     </section>
 

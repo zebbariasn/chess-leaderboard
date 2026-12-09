@@ -32,8 +32,8 @@ function updatePlayTab() {
   const signedIn = !$('account').hidden;
   $('inbox-empty').hidden = !pending.hidden || !upcoming.hidden;
   $('inbox-empty-text').textContent = signedIn
-    ? 'Nothing waiting on you right now.'
-    : 'Sign in to challenge someone, report games and see what is waiting on you.';
+    ? 'No tienes nada pendiente por ahora.'
+    : 'Inicia sesión para desafiar a alguien, informar partidas y ver lo que tienes pendiente.';
 }
 
 const observer = new MutationObserver(updatePlayTab);
