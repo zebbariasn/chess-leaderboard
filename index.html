@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="fx/fx.css">
   <link rel="stylesheet" href="training/training.css">
+  <link rel="stylesheet" href="online/online.css">
   <!-- Visual effects (fx/). Pinned CDN versions; see docs/fx.md. -->
   <script type="importmap">
   {
@@ -253,6 +254,51 @@
       </form>
     </section>
 
+    <!-- Online play (online/). Filled by online/online.js; see docs/online.md. -->
+    <section id="online-game" data-in="play" hidden>
+      <div class="on-top">
+        <button type="button" id="on-back" class="link">← Volver</button>
+        <span id="on-meta" class="muted small"></span>
+      </div>
+      <div class="on-layout">
+        <div class="on-board-col">
+          <div id="on-top-player" class="on-player"><span class="on-name"></span><span class="on-clock"></span></div>
+          <div class="on-board-wrap">
+            <div id="online-board"></div>
+            <div id="on-promotion" class="tr-promotion card" hidden>
+              <p class="small">Coronar a</p>
+              <button type="button" data-piece="q">♛︎</button>
+              <button type="button" data-piece="r">♜︎</button>
+              <button type="button" data-piece="b">♝︎</button>
+              <button type="button" data-piece="n">♞︎</button>
+              <button type="button" class="link small">Cancelar</button>
+            </div>
+          </div>
+          <div id="on-bottom-player" class="on-player"><span class="on-name"></span><span class="on-clock"></span></div>
+        </div>
+        <div class="on-side card">
+          <p id="on-status" class="on-status" aria-live="polite"></p>
+          <div id="on-draw-offer" class="on-draw-offer" hidden>
+            <span id="on-draw-offer-text"></span>
+            <span class="on-draw-buttons">
+              <button type="button" id="on-draw-accept">Aceptar</button>
+              <button type="button" id="on-draw-decline" class="secondary">Rechazar</button>
+            </span>
+          </div>
+          <ol id="on-moves" class="on-moves" aria-label="Jugadas"></ol>
+          <div id="on-actions" class="on-actions">
+            <button type="button" id="on-draw" class="secondary">Ofrecer tablas</button>
+            <button type="button" id="on-resign" class="secondary">Rendirse</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="online-games-section" data-in="play" hidden>
+      <h2>Partidas en curso</h2>
+      <ul id="online-games" class="list"></ul>
+    </section>
+
     <!-- Signed in -->
     <!-- Play: shown when nothing is waiting (views.js) -->
     <section id="inbox-empty" data-in="play" hidden>
@@ -268,6 +314,37 @@
     <section id="upcoming-section" data-in="play" hidden>
       <h2>Próximas partidas</h2>
       <ul id="upcoming" class="list"></ul>
+    </section>
+
+    <section id="online-section" data-in="play" hidden>
+      <h2>Jugar online</h2>
+      <form id="online-form" class="card form">
+        <label>
+          Oponente
+          <select id="online-opponent" required></select>
+        </label>
+        <label>
+          Juego con
+          <select id="online-color">
+            <option value="random">Al azar</option>
+            <option value="white">Blancas ♔</option>
+            <option value="black">Negras ♚</option>
+          </select>
+        </label>
+        <label>
+          Ritmo
+          <select id="online-time">
+            <option value="5+0">5 min</option>
+            <option value="10+0" selected>10 min</option>
+            <option value="15+10">15 min + 10 s por jugada</option>
+          </select>
+        </label>
+        <div class="on-buttons">
+          <button type="submit" value="ranked">Ranked</button>
+          <button type="submit" value="normal" class="secondary">Normal</button>
+        </div>
+        <p class="muted small">Ranked cuenta para el ranking; Normal no. Tu oponente tiene 10 minutos para aceptar.</p>
+      </form>
     </section>
 
     <section id="challenge-section" data-in="play" hidden>
@@ -399,5 +476,6 @@
   <script type="module" src="views.js"></script>
   <script type="module" src="app.js"></script>
   <script type="module" src="training/training.js"></script>
+  <script type="module" src="online/online.js"></script>
 </body>
 </html>

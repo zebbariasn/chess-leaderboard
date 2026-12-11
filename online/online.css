@@ -1,0 +1,81 @@
+/* Online play (online/). The board itself uses the .tb-* styles in training/training.css
+   (training/board.js), and the promotion picker reuses .tr-promotion from the same file. */
+
+/* While a game is open it takes over the Play tab. */
+main[data-online-game] > section[data-in='play']:not(#online-game) { display: none !important; }
+
+#online-game { margin-top: 1.5rem; }
+
+.on-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+
+.on-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 480px) minmax(220px, 1fr); align-items: start; }
+@media (max-width: 760px) { .on-layout { grid-template-columns: minmax(0, 1fr); } }
+
+.on-board-col { display: grid; gap: 0.5rem; }
+.on-board-wrap { position: relative; }
+
+.on-player {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.2rem;
+  font-weight: 600;
+}
+.on-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.on-clock {
+  flex-shrink: 0;
+  min-width: 5.5rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  background: rgb(18 18 20 / 0.86);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.on-clock.running { color: var(--text); border-color: var(--accent); box-shadow: var(--accent-glow); }
+.on-clock.running.low { color: var(--down); border-color: var(--down); box-shadow: none; }
+
+.on-side { display: grid; gap: 0.75rem; padding: 0.9rem 1rem; }
+.on-status { margin: 0; font-weight: 600; }
+.on-status.over { color: var(--accent); }
+
+.on-draw-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 8px;
+  background: var(--warning-bg);
+}
+.on-draw-buttons { display: flex; gap: 0.4rem; }
+
+.on-moves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  font-variant-numeric: tabular-nums;
+}
+.on-moves li { display: grid; grid-template-columns: 2.5rem 1fr 1fr; gap: 0.3rem; padding: 0.15rem 0.2rem; }
+.on-moves li:nth-child(odd) { background: rgb(255 255 255 / 0.03); }
+.on-moves li.on-no-moves { display: block; background: none; }
+.on-move-no { color: var(--muted); }
+
+.on-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.on-actions button { flex: 1; }
+.on-actions button:disabled { opacity: 0.4; cursor: default; }
+
+/* "Jugar online" form: Ranked and Normal side by side. */
+.on-buttons { display: flex; gap: 0.5rem; }
+.on-buttons button { flex: 1; min-width: 0; }
+
+/* "Partidas en curso" */
+.on-turn { margin-left: 0.4rem; font-size: 0.8rem; color: var(--muted); }
+.on-turn.mine { color: var(--accent); font-weight: 700; }

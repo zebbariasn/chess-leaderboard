@@ -19,6 +19,7 @@ Ratings use standard Elo: everyone starts at 1200, K = 32. They are recomputed i
 | `index.html`, `app.js`, `style.css` | The page. No build step. |
 | `config.js` | Supabase URL and publishable key. Both are public by design. |
 | `supabase/migrations/` | Database schema, Row Level Security and the RPC functions. |
+| `online/`, `supabase/functions/make-move/` | Online play (front end and the move-validating Edge Function). See [docs/online.md](docs/online.md). |
 
 ## Database rules (enforced in Postgres, not in the browser)
 
@@ -65,6 +66,12 @@ Schedule a game before playing it, for example between meetings:
 4. Either player can call off an accepted challenge.
 
 Games played without a challenge can still be reported directly with **Report a game**.
+
+## Online play
+
+Play a real-time game against a coworker from the **Play** tab ("Jugar online"): pick an opponent, a color and a time control (5+0, 10+0 or 15+10), then **Ranked** (counts for the ranking right away, no confirmation) or **Normal** (doesn't count). The opponent accepts under **Waiting on you**; the board opens for both, with clocks, draw offers and resignation. Games in progress are listed under "Partidas en curso" and survive a reload.
+
+Moves are validated on the server by the `make-move` Edge Function (chess.js); clocks and timeouts use the database clock. Deploy with `supabase db push --remote` and `supabase functions deploy make-move`. Details, rules and rollback in [docs/online.md](docs/online.md).
 
 ## Inviting a player
 

@@ -111,6 +111,25 @@ const ERROR_MESSAGES = {
   // Training
   'You must be signed in to save your progress': 'Debes iniciar sesión para guardar tu progreso.',
   'Unknown puzzle': 'Ejercicio desconocido.',
+  // Online play (supabase/migrations/20261211000000_online_play.sql, supabase/functions/make-move)
+  'You must be signed in to play online': 'Debes iniciar sesión para jugar online.',
+  'Time control must be 5+0, 10+0 or 15+10': 'El ritmo debe ser 5+0, 10+0 o 15+10.',
+  'Choose ranked or normal': 'Elige Ranked o Normal.',
+  'You already invited this player': 'Ya invitaste a este jugador. Espera su respuesta o cancela la invitación.',
+  'Only the invited player can respond': 'Solo el jugador invitado puede responder.',
+  'This invitation is no longer open': 'Esta invitación ya no está abierta.',
+  'This invitation cannot be cancelled': 'Esta invitación no se puede cancelar.',
+  'Only the players of this game can do that': 'Solo los jugadores de esta partida pueden hacer eso.',
+  'This game is not in progress': 'Esta partida ya no está en curso.',
+  'You already offered a draw': 'Ya ofreciste tablas.',
+  'There is no draw offer to answer': 'No hay una oferta de tablas que responder.',
+  'The clock has not run out yet': 'El reloj aún no llega a cero.',
+  'It is not your turn': 'No es tu turno.',
+  'The game has moved on, reload the position': 'La partida avanzó. Se recargó la posición.',
+  'Illegal move': 'Jugada ilegal.',
+  'Invalid game ending': 'Final de partida no válido.',
+  'This game has a corrupt move history': 'El historial de jugadas de esta partida está dañado.',
+  'Method not allowed': 'Operación no permitida.',
 };
 
 // Messages with variable parts (Auth validation and rate limits).
@@ -285,8 +304,18 @@ function pendingChallengeItem(c) {
   </li>`;
 }
 
-function renderPending(matches, challenges) {
-  const items = [...challenges.map(pendingChallengeItem), ...matches.map(pendingMatchItem)];
+// Other modules (online/online.js) add their own <li> items to "Waiting on you" through
+// window.chessApp.addPendingSource(fn); fn() returns an array of HTML strings.
+const pendingSources = new Set();
+let lastPending = { matches: [], challenges: [] };
+
+function renderPending(matches = lastPending.matches, challenges = lastPending.challenges) {
+  lastPending = { matches, challenges };
+  const canPlay = Boolean(state.me) && !state.passwordSetup;
+  const items = canPlay
+    ? [...[...pendingSources].flatMap((source) => source()),
+      ...challenges.map(pendingChallengeItem), ...matches.map(pendingMatchItem)]
+    : [];
   $('pending-section').hidden = items.length === 0;
   $('pending').innerHTML = items.join('');
 }
@@ -295,7 +324,7 @@ function renderUpcoming(challenges) {
   $('upcoming-section').hidden = challenges.length === 0;
   $('upcoming').innerHTML = challenges.map((c) => {
     const { opponent, color, when } = describeChallengeForMe(c);
-    return `<li class="pending-item" data-challenge="${c.id}" data-color="${color}">
+    return `<li class="pending-item" data-challenge="${c.id}" data-color="${color}" data-opponent="${escapeHtml(opponent)}">
       <span><span class="date">${escapeHtml(when)}</span> vs <b>${escapeHtml(opponent)}</b> (juegas con ${COLOR_LABEL[color]})</span>
       <span class="actions">
         <select class="outcome" aria-label="Resultado">
@@ -477,7 +506,23 @@ async function refresh() {
   } catch (err) {
     showBanner('error', `No se pudieron cargar los datos: ${translateError(err.message)}`);
   }
+  window.dispatchEvent(new CustomEvent('app:refreshed'));
 }
+
+// Shared with online/online.js (same Supabase client, signed-in player and players list).
+window.chessApp = {
+  get me() { return state.passwordSetup ? null : state.me; },
+  get players() { return state.players; },
+  playerName,
+  translateError,
+  showBanner,
+  refresh,
+  addPendingSource(source) {
+    pendingSources.add(source);
+    renderPending();
+  },
+  renderPending: () => renderPending(),
+};
 
 // ───────────────────────────── Actions ─────────────────────────────
 
@@ -663,6 +708,12 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') setPanelOpen(false);
 });
 
+// Asks the reporter to double-check opponent, color and outcome before a result is sent.
+function confirmReport(opponent, color, outcome) {
+  const verb = { win: '¿Ganaste', loss: '¿Perdiste', draw: '¿Hiciste tablas' }[outcome];
+  return window.confirm(`${verb} contra ${opponent} jugando con ${COLOR_LABEL[color]}?`);
+}
+
 // Converts "I played <color> and <outcome>" into white's-point-of-view notation.
 function resultFor(color, outcome) {
   if (outcome === 'draw') return '1/2-1/2';
@@ -673,7 +724,9 @@ function resultFor(color, outcome) {
 $('report-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const color = $('report-color').value;
-  const result = resultFor(color, $('report-outcome').value);
+  const outcome = $('report-outcome').value;
+  if (!confirmReport(playerName($('report-opponent').value), color, outcome)) return;
+  const result = resultFor(color, outcome);
 
   const button = event.submitter;
   button.disabled = true;
@@ -790,6 +843,10 @@ const ACTIONS = {
     run: (id) => supabase.rpc('cancel_challenge', { p_challenge_id: id }),
   },
   'report-challenge': {
+    confirm: (button) => {
+      const item = button.closest('[data-challenge]');
+      return confirmReport(item.dataset.opponent, item.dataset.color, item.querySelector('.outcome').value);
+    },
     notice: 'Resultado informado. Cuenta cuando tu oponente confirme (o pasadas 48 horas).',
     run: (id, button) => {
       const item = button.closest('[data-challenge]');
@@ -806,6 +863,7 @@ async function handleActionClick(event) {
   const button = event.target.closest('button[data-action]');
   const action = ACTIONS[button?.dataset.action];
   if (!action) return;
+  if (action.confirm && !action.confirm(button)) return;
 
   button.disabled = true;
   const { error } = await action.run(Number(button.dataset.id), button);
