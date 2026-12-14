@@ -295,6 +295,7 @@ function currentGame() {
 function resultText(g) {
   const color = myColor(g);
   if (g.status === 'aborted') {
+    if (g.termination === 'admin') return 'Un administrador anuló la partida. No cuenta para el ranking.';
     const why = g.termination === 'timeout' ? 'se acabó el tiempo' : g.termination === 'agreement'
       ? 'acordaron tablas' : 'hubo un abandono';
     return `Partida anulada: ${why} antes de que ambos jugaran. No cuenta para el ranking.`;

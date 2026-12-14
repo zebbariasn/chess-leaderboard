@@ -1,0 +1,44 @@
+/* Admin panel (admin/admin.js). Reuses .card, .table-wrap, .list, .form and button styles from style.css. */
+
+/* Only the Admin sections are shown in the Admin view (see the matching rules in style.css). */
+main[data-view='admin'] > section[data-in]:not([data-in='admin']) { display: none !important; }
+
+#admin-section { margin-top: 1.5rem; }
+
+.adm-tabs { display: inline-flex; gap: 0.25rem; padding: 0.2rem; border: 1px solid var(--border); border-radius: 999px; }
+.adm-tabs button {
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.adm-tabs button:hover { color: var(--text); box-shadow: none; }
+.adm-tabs button[aria-selected='true'] { background: var(--border); color: var(--text); }
+
+.adm-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; margin-bottom: 0.75rem; }
+.adm-filters label { display: grid; gap: 0.25rem; font-weight: 600; }
+.adm-filters select { min-width: 10rem; }
+
+.adm-table td, .adm-table th { white-space: nowrap; }
+.adm-table td.name, .adm-email { white-space: normal; overflow-wrap: anywhere; }
+.adm-table tr.adm-status-cancelled td:not(:last-child),
+.adm-table tr.adm-status-rejected td:not(:last-child) { opacity: 0.55; }
+
+.adm-actions { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; }
+.adm-actions button, .adm-online-item button { padding: 0.25rem 0.6rem; font-size: 0.8rem; }
+
+.adm-pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 0.75rem; }
+
+.adm-online-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+.adm-log-item { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; }
+.adm-log-changes { display: block; margin-top: 0.2rem; }
+@media (max-width: 640px) { .adm-log-item { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; } }
+
+.adm-dialog { width: min(28rem, calc(100vw - 2rem)); padding: 0; color: var(--text); }
+.adm-dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+.adm-dialog .form { grid-template-columns: minmax(0, 1fr); }
+.adm-dialog-fields { display: grid; gap: 0.75rem; }
+.adm-dialog-fields label { display: grid; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; }
+.adm-dialog-buttons { display: flex; gap: 0.5rem; }

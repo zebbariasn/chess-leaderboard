@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="fx/fx.css">
   <link rel="stylesheet" href="training/training.css">
   <link rel="stylesheet" href="online/online.css">
+  <link rel="stylesheet" href="admin/admin.css">
   <!-- Visual effects (fx/). Pinned CDN versions; see docs/fx.md. -->
   <script type="importmap">
   {
@@ -133,6 +134,7 @@
       <button type="button" role="tab" data-view-tab="leaderboard" aria-selected="true">Ranking</button>
       <button type="button" role="tab" data-view-tab="play" aria-selected="false">Jugar <span id="inbox-badge" class="tab-badge" hidden></span></button>
       <button type="button" role="tab" data-view-tab="training" aria-selected="false">Entrenamiento</button>
+      <button type="button" role="tab" data-view-tab="admin" aria-selected="false" id="admin-tab" hidden>Admin</button>
     </nav>
 
     <p id="error" class="banner error" hidden></p>
@@ -431,6 +433,107 @@
       </form>
     </section>
 
+    <!-- Admin panel (admin/). Admins only: filled by admin/admin.js; see docs/admin.md. -->
+    <section id="admin-section" data-in="admin" hidden>
+      <nav class="adm-tabs" role="tablist" aria-label="Administración">
+        <button type="button" role="tab" data-adm-tab="matches" aria-selected="true">Partidas</button>
+        <button type="button" role="tab" data-adm-tab="players" aria-selected="false">Jugadores</button>
+        <button type="button" role="tab" data-adm-tab="log" aria-selected="false">Registro</button>
+      </nav>
+
+      <div data-adm-panel="matches">
+        <h2>Partidas</h2>
+        <div class="adm-filters">
+          <label class="small">
+            Estado
+            <select id="adm-status">
+              <option value="">Todos</option>
+              <option value="pending">Pendientes</option>
+              <option value="confirmed">Confirmadas</option>
+              <option value="rejected">Rechazadas</option>
+              <option value="cancelled">Anuladas</option>
+            </select>
+          </label>
+          <label class="small">
+            Jugador
+            <select id="adm-player"></select>
+          </label>
+          <span id="adm-count" class="muted small"></span>
+        </div>
+        <div class="table-wrap card">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th class="left">Fecha</th><th class="left">Blancas</th><th class="left">Negras</th>
+                <th>Resultado</th><th class="left">Estado</th><th class="left">Informada por</th><th class="left">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adm-matches"></tbody>
+          </table>
+        </div>
+        <div class="adm-pager">
+          <button type="button" id="adm-prev" class="secondary">← Anteriores</button>
+          <span id="adm-page" class="muted small"></span>
+          <button type="button" id="adm-next" class="secondary">Siguientes →</button>
+        </div>
+
+        <h2>Partidas online en curso</h2>
+        <ul id="adm-online" class="list"></ul>
+      </div>
+
+      <div data-adm-panel="players" hidden>
+        <h2>Jugadores</h2>
+        <div class="table-wrap card">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th class="left">Nombre</th><th class="left">Correo</th><th>Cuenta</th><th>Admin</th>
+                <th>Partidas</th><th class="left">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adm-players"></tbody>
+          </table>
+        </div>
+
+        <h2>Crear cuenta</h2>
+        <form id="adm-create-form" class="card form">
+          <label>
+            Correo de trabajo
+            <input id="adm-create-email" type="email" placeholder="nombre@ccs.cl" required autocomplete="off">
+          </label>
+          <label>
+            Nombre visible
+            <input id="adm-create-name" type="text" minlength="2" maxlength="30" required autocomplete="off">
+          </label>
+          <label>
+            Contraseña temporal
+            <input id="adm-create-password" type="text" minlength="8" maxlength="72" required autocomplete="off" spellcheck="false">
+          </label>
+          <button type="submit">Crear cuenta</button>
+          <p class="muted small">La cuenta queda confirmada y puede iniciar sesión de inmediato. Si un jugador sin cuenta tiene este correo, la cuenta se vincula a él y conserva su nombre e historial. Pídele que cambie la contraseña desde su menú.</p>
+        </form>
+      </div>
+
+      <div data-adm-panel="log" hidden>
+        <h2>Registro de acciones</h2>
+        <p class="muted small">Las últimas 100 acciones de los administradores.</p>
+        <ul id="adm-log" class="list adm-log"></ul>
+      </div>
+
+      <dialog id="adm-dialog" class="adm-dialog card">
+        <form id="adm-dialog-form" method="dialog" class="form">
+          <p id="adm-dialog-title" class="panel-title"></p>
+          <div id="adm-dialog-fields" class="adm-dialog-fields"></div>
+          <p id="adm-dialog-hint" class="muted small"></p>
+          <p id="adm-dialog-error" class="banner error small" role="alert" hidden></p>
+          <div class="adm-dialog-buttons">
+            <button type="submit" value="save">Guardar</button>
+            <button type="button" id="adm-dialog-cancel" class="secondary">Cancelar</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
     <section data-in="leaderboard">
       <div class="section-head info" id="elo-info">
         <h2>Clasificación</h2>
@@ -477,5 +580,6 @@
   <script type="module" src="app.js"></script>
   <script type="module" src="training/training.js"></script>
   <script type="module" src="online/online.js"></script>
+  <script type="module" src="admin/admin.js"></script>
 </body>
 </html>

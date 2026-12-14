@@ -130,6 +130,22 @@ const ERROR_MESSAGES = {
   'Invalid game ending': 'Final de partida no válido.',
   'This game has a corrupt move history': 'El historial de jugadas de esta partida está dañado.',
   'Method not allowed': 'Operación no permitida.',
+  // Admin panel (supabase/migrations/20261214000000_admin_panel.sql, supabase/functions/admin-users)
+  'Only admins can do this': 'Solo los administradores pueden hacer esto.',
+  "You can't reset another admin's password": 'No puedes cambiar la contraseña de otro administrador.',
+  'Only @ccs.cl accounts can be managed here': 'Solo se pueden gestionar cuentas @ccs.cl.',
+  'This status change is not allowed': 'Ese cambio de estado no está permitido.',
+  'Choose whether the player is an admin': 'Indica si el jugador es administrador.',
+  'This player has no account yet': 'Este jugador aún no tiene cuenta.',
+  'This player already has an account': 'Este jugador ya tiene cuenta.',
+  'You cannot remove your own admin role': 'No puedes quitarte tu propio rol de administrador.',
+  'There must be at least one admin': 'Debe quedar al menos un administrador.',
+  'Email must be a @ccs.cl address': 'El correo debe ser una dirección @ccs.cl.',
+  'That email is already in use': 'Ese correo ya está en uso.',
+  'Invalid request': 'Solicitud no válida.',
+  'Password is too long': 'La contraseña es demasiado larga (máximo 72 caracteres).',
+  'Password is too weak': 'La contraseña es muy débil. Usa una más larga o difícil de adivinar.',
+  'Internal error': 'Ocurrió un error inesperado. Inténtalo de nuevo.',
 };
 
 // Messages with variable parts (Auth validation and rate limits).

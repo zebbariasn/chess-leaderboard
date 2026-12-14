@@ -20,6 +20,7 @@ Ratings use standard Elo: everyone starts at 1200, K = 32. They are recomputed i
 | `config.js` | Supabase URL and publishable key. Both are public by design. |
 | `supabase/migrations/` | Database schema, Row Level Security and the RPC functions. |
 | `online/`, `supabase/functions/make-move/` | Online play (front end and the move-validating Edge Function). See [docs/online.md](docs/online.md). |
+| `admin/`, `supabase/functions/admin-users/` | Admin panel (front end and the account-management Edge Function). See [docs/admin.md](docs/admin.md). |
 
 ## Database rules (enforced in Postgres, not in the browser)
 
@@ -40,13 +41,21 @@ update public.players set email = 'name@ccs.cl' where display_name = 'Zev';
 
 ## Admins
 
-An admin can record a game between any two players from the **Play** tab ("Record a game"). It counts right away, with no confirmation. Nobody is an admin by default; make someone one in the Supabase SQL editor:
+Admins get an **Admin** tab (hidden for everyone else) to manage the office league without touching the database:
+
+- **Partidas:** every game with filters; confirm, reject, edit (players, result, date), cancel and restore games (no hard deletes), and cancel online games in progress.
+- **Jugadores:** rename, make or remove admins, set the email an imported player will be linked with, **create accounts** with a temporary password (no email needed) and **reset passwords**.
+- **Registro:** an audit log of every admin action.
+
+They can also record a game between any two players from the **Play** tab ("Registrar una partida"); it counts right away, with no confirmation. Details, security model, deploy and rollback in [docs/admin.md](docs/admin.md).
+
+Nobody is an admin by default. Make the first one in the Supabase SQL editor; after that, admins manage the role from the panel:
 
 ```sql
 update public.players set is_admin = true where email = 'name@ccs.cl';
 ```
 
-Set it back to `false` to remove the role. Undo the whole feature with `supabase/rollback/admin_down.sql`.
+Deploy with `supabase db push --remote` and `supabase functions deploy admin-users`. Undo the panel with `supabase/rollback/admin_panel_down.sql`, and the whole admin role with `supabase/rollback/admin_down.sql` (after the panel's rollback).
 
 ## Changing the database
 
