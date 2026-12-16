@@ -21,7 +21,7 @@ The **Admin** tab lets admins (`players.is_admin`) manage games, players and acc
 
 The ranking is computed in the browser from `ranked_matches`, so every change shows up on the next refresh.
 
-"Registrar una partida" (record a game that counts right away) stays in the **Jugar** tab.
+"Registrar una partida" (record a game that counts right away) sits at the top of **Admin → Partidas**.
 
 ### Jugadores
 

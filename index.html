@@ -401,35 +401,7 @@
         </label>
         <button type="submit">Informar partida</button>
         <p class="muted small">Tu oponente tiene 48 horas para confirmar. Después, cuenta automáticamente.</p>
-      </form>
-    </section>
-
-    <!-- Admins only (players.is_admin) -->
-    <section id="admin-record-section" data-in="play" hidden>
-      <h2 class="with-chip">Registrar una partida <span class="chip-admin">Admin</span></h2>
-      <form id="admin-record-form" class="card form">
-        <label>
-          Blancas
-          <select id="admin-white" required></select>
-        </label>
-        <label>
-          Negras
-          <select id="admin-black" required></select>
-        </label>
-        <label>
-          Resultado
-          <select id="admin-result">
-            <option value="1-0">Ganaron las blancas</option>
-            <option value="0-1">Ganaron las negras</option>
-            <option value="1/2-1/2">Tablas</option>
-          </select>
-        </label>
-        <label>
-          Fecha
-          <input id="admin-date" type="date" required>
-        </label>
-        <button type="submit">Registrar partida</button>
-        <p class="muted small">Las partidas registradas cuentan de inmediato, sin necesidad de confirmación.</p>
+        <p id="report-feedback" class="banner small" role="status" hidden></p>
       </form>
     </section>
 
@@ -442,6 +414,34 @@
       </nav>
 
       <div data-adm-panel="matches">
+        <div id="admin-record-section" class="adm-record" hidden>
+          <h2>Registrar una partida</h2>
+          <form id="admin-record-form" class="card form">
+            <label>
+              Blancas
+              <select id="admin-white" required></select>
+            </label>
+            <label>
+              Negras
+              <select id="admin-black" required></select>
+            </label>
+            <label>
+              Resultado
+              <select id="admin-result">
+                <option value="1-0">Ganaron las blancas</option>
+                <option value="0-1">Ganaron las negras</option>
+                <option value="1/2-1/2">Tablas</option>
+              </select>
+            </label>
+            <label>
+              Fecha
+              <input id="admin-date" type="date" required>
+            </label>
+            <button type="submit">Registrar partida</button>
+            <p class="muted small">Las partidas registradas cuentan de inmediato, sin necesidad de confirmación.</p>
+          </form>
+        </div>
+
         <h2>Partidas</h2>
         <div class="adm-filters">
           <label class="small">

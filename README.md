@@ -47,7 +47,7 @@ Admins get an **Admin** tab (hidden for everyone else) to manage the office leag
 - **Jugadores:** rename, make or remove admins, set the email an imported player will be linked with, **create accounts** with a temporary password (no email needed) and **reset passwords**.
 - **Registro:** an audit log of every admin action.
 
-They can also record a game between any two players from the **Play** tab ("Registrar una partida"); it counts right away, with no confirmation. Details, security model, deploy and rollback in [docs/admin.md](docs/admin.md).
+They can also record a game between any two players from **Admin → Partidas** ("Registrar una partida"); it counts right away, with no confirmation. Details, security model, deploy and rollback in [docs/admin.md](docs/admin.md).
 
 Nobody is an admin by default. Make the first one in the Supabase SQL editor; after that, admins manage the role from the panel:
 

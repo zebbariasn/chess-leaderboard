@@ -210,8 +210,12 @@ function renderPlayerFilter() {
 
 function statusText(m) {
   const label = STATUS_LABEL[m.status] ?? m.status;
-  const counts = m.status === 'pending' && Date.now() - Date.parse(m.created_at) > PENDING_COUNTS_AFTER_MS;
-  return counts ? `${label} · ya cuenta` : label;
+  if (m.status !== 'pending') return label;
+  const left = Date.parse(m.created_at) + PENDING_COUNTS_AFTER_MS - Date.now();
+  if (left <= 0) return `${label} · ya cuenta`;
+  const hours = Math.floor(left / 3600000);
+  const minutes = Math.ceil(left / 60000);
+  return `${label} · cuenta sola en ${hours >= 1 ? `${hours} h` : `${minutes} min`}`;
 }
 
 function matchActions(m) {

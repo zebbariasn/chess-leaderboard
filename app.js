@@ -53,6 +53,14 @@ function showBanner(id, message) {
   $(id).hidden = !message;
 }
 
+// Inline feedback under a form; `kind` is 'notice' or 'error', empty message hides it.
+function showInline(id, kind, message) {
+  const node = $(id);
+  node.textContent = message;
+  node.className = `banner small ${kind}`;
+  node.hidden = !message;
+}
+
 function playerName(id) {
   return state.players.find((p) => p.id === id)?.display_name ?? 'Desconocido';
 }
@@ -101,6 +109,8 @@ const ERROR_MESSAGES = {
   'This challenge cannot be cancelled': 'Este desafío no se puede cancelar.',
   'Only the players of this challenge can report its result': 'Solo los jugadores de este desafío pueden informar su resultado.',
   'This challenge can no longer be reported': 'Ya no se puede informar el resultado de este desafío.',
+  // Report guard (supabase/migrations/20261216000000_report_guard.sql)
+  'You already reported this game': 'Ya informaste esta partida hace un momento. Revisa "Esperando tu respuesta".',
   // Admin
   'You must be signed in to record a game': 'Debes iniciar sesión para registrar una partida.',
   'Only admins can record games for other players': 'Solo los administradores pueden registrar partidas de otros jugadores.',
@@ -288,18 +298,39 @@ function describeChallengeForMe(challenge) {
   };
 }
 
+const pad2 = (n) => String(n).padStart(2, '0');
+const clock = (d) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+const dayMonth = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
+
+// "hoy 13:25" for today, "el 14/12 13:25" otherwise (browser local time).
+function formatReportedAt(iso) {
+  const d = new Date(iso);
+  const sameDay = d.toDateString() === new Date().toDateString();
+  return sameDay ? `hoy ${clock(d)}` : `el ${dayMonth(d)} ${clock(d)}`;
+}
+
+// When a pending report starts counting on its own (48 hours after it was reported).
+function formatCountsOn(iso) {
+  const d = new Date(Date.parse(iso) + PENDING_COUNTS_AFTER_MS);
+  return `${dayMonth(d)} a las ${clock(d)}`;
+}
+
 function pendingMatchItem(m) {
   const { opponent, outcome, color } = describeForMe(m);
   const reportedByMe = m.reported_by === state.me.id;
   const text = reportedByMe
     ? `Informaste una partida contra <b>${escapeHtml(opponent)}</b> (jugaste con ${COLOR_LABEL[color]}): ${outcome}. Falta que confirme.`
     : `<b>${escapeHtml(opponent)}</b> informó una partida contra ti (jugaste con ${COLOR_LABEL[color]}): ${outcome}.`;
+  const deadline = reportedByMe
+    ? `cuenta sola el ${formatCountsOn(m.created_at)}`
+    : `Si no respondes, cuenta sola el ${formatCountsOn(m.created_at)}`;
+  const meta = `<span class="muted small">Informada ${formatReportedAt(m.created_at)}. ${deadline}.</span>`;
   const actions = reportedByMe
     ? `<button data-action="cancel" data-id="${m.id}" class="secondary">Cancelar</button>`
     : `<button data-action="confirm" data-id="${m.id}">Confirmar</button>
        <button data-action="reject" data-id="${m.id}" class="secondary">Rechazar</button>`;
   return `<li class="pending-item">
-    <span><span class="date">${escapeHtml(m.played_on)}</span> ${text}</span>
+    <span><span class="date">${escapeHtml(m.played_on)}</span> ${text}<br>${meta}</span>
     <span class="actions">${actions}</span>
   </li>`;
 }
@@ -472,6 +503,8 @@ async function loadLeaderboard() {
 }
 
 const HOUR = 3600 * 1000;
+// A pending report counts on its own after this long without an answer (ranked_matches view).
+const PENDING_COUNTS_AFTER_MS = 48 * HOUR;
 
 // Pending games and open challenges involving the signed-in player.
 async function loadMyActivity() {
@@ -488,7 +521,7 @@ async function loadMyActivity() {
       .eq('status', 'pending')
       .gt('created_at', new Date(Date.now() - 48 * HOUR).toISOString())
       .or(`white_id.eq.${me},black_id.eq.${me}`)
-      .order('created_at', { ascending: false }),
+      .order('created_at', { ascending: true }),
     supabase
       .from('challenges')
       .select('id, challenger_id, challenged_id, white_id, black_id, scheduled_at, status, created_at')
@@ -745,24 +778,51 @@ $('report-form').addEventListener('submit', async (event) => {
   const result = resultFor(color, outcome);
 
   const button = event.submitter;
+  if (button.disabled) return;
+  const form = event.target;
   button.disabled = true;
-  const { error } = await supabase.rpc('report_match', {
-    p_opponent_id: $('report-opponent').value,
-    p_my_color: color,
-    p_result: result,
-    p_played_on: $('report-date').value,
-  });
-  button.disabled = false;
+  showInline('report-feedback', 'notice', '');
+  let error;
+  try {
+    ({ error } = await supabase.rpc('report_match', {
+      p_opponent_id: $('report-opponent').value,
+      p_my_color: color,
+      p_result: result,
+      p_played_on: $('report-date').value,
+    }));
+  } catch (err) {
+    error = err;
+  } finally {
+    button.disabled = false;
+  }
 
   if (error) {
-    showBanner('error', translateError(error.message));
+    showInline('report-feedback', 'error', translateError(error.message));
     return;
   }
-  showBanner('notice', 'Partida informada. Cuenta cuando tu oponente confirme (o pasadas 48 horas).');
-  event.target.reset();
+  showInline('report-feedback', 'notice',
+    'Partida informada. Cuenta cuando tu oponente confirme (o pasadas 48 horas). La ves en "Esperando tu respuesta".');
+  form.reset();
   $('report-date').value = today();
   await refresh();
 });
+
+// A pending match between two players (either colors) on a date: the row, null if none,
+// or undefined if the lookup failed (the error is shown).
+async function findPendingBetween(a, b, playedOn) {
+  const { data, error } = await supabase
+    .from('matches')
+    .select('id, reported_by')
+    .eq('status', 'pending')
+    .eq('played_on', playedOn)
+    .or(`and(white_id.eq.${a},black_id.eq.${b}),and(white_id.eq.${b},black_id.eq.${a})`)
+    .limit(1);
+  if (error) {
+    showBanner('error', translateError(error.message));
+    return undefined;
+  }
+  return data[0] ?? null;
+}
 
 $('admin-record-form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -772,6 +832,14 @@ $('admin-record-form').addEventListener('submit', async (event) => {
     showBanner('error', 'Las blancas y las negras deben ser jugadores distintos.');
     return;
   }
+
+  // Warn before recording a game that may already be pending as a normal report (it would count twice).
+  const duplicate = await findPendingBetween(white, black, $('admin-date').value);
+  if (duplicate === undefined) return;
+  if (duplicate && !window.confirm(
+    `Ya hay una partida pendiente entre ${playerName(white)} y ${playerName(black)} de ese día `
+    + `(informada por ${duplicate.reported_by ? playerName(duplicate.reported_by) : 'un administrador'}). `
+    + '¿Registrar otra igual? Si es la misma partida, mejor confírmala desde la lista de Partidas.')) return;
 
   const button = event.submitter;
   button.disabled = true;
